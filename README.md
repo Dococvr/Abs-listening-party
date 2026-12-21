@@ -161,6 +161,7 @@ Optional environment variables:
 |-----------|---------|----------------------------------------------------|
 | `PORT`    | `8080`  | Port to listen on                                  |
 | `ABS_URL` | *(none)*| **Locks** the party to this Audiobookshelf (e.g. `http://localhost:13378`): the URL field disappears, visitors can't point the server at another address, and the address is never shown to them. Always set this when sharing the party beyond your own network. Without it, each visitor types their own server URL. |
+| `PUBLIC_URL` | *(none)*| Public address friends use to reach the party (e.g. `https://party.example.com`). When set, **Share invite** / **Copy invite link** always use it, even if you're viewing the party at `localhost`. Without it, a running Cloudflare Quick Tunnel is auto-detected (see below); otherwise invite links use the address in your browser. |
 
 ```bash
 ABS_URL=https://audiobooks.example.com PORT=8080 node server.js
@@ -271,11 +272,19 @@ needs an Audiobookshelf account you create (Settings → Users).
 5. After a few seconds it prints a public address like
    `https://random-words-here.trycloudflare.com`. **Leave that window open**
    while you host.
-6. Create your party at http://localhost:8080, then send friends the
-   `trycloudflare.com` address plus the room code (or open the party page
-   via the tunnel address yourself and copy the invite link from there, so
-   the link already contains the right address). Friends open it, sign in
-   with their own Audiobookshelf account, and join with the code.
+6. Create your party at http://localhost:8080 and click **Share invite**
+   (or **Copy invite link**). The party server auto-detects the running
+   Quick Tunnel — it asks cloudflared's local metrics server
+   (`127.0.0.1:20241`–`20245`, `/quicktunnel`) for the current
+   `trycloudflare.com` hostname — so the invite link already contains the
+   tunnel address, no hand-editing needed. A small line under the room
+   code confirms which address is being shared. Friends open the link,
+   sign in with their own Audiobookshelf account, and join with the code.
+
+   If detection doesn't work for your setup (e.g. cloudflared runs on a
+   different machine, or you use a named tunnel / reverse proxy), set
+   `PUBLIC_URL` to the public address instead — it always takes priority
+   over auto-detection.
 
 Notes:
 
@@ -294,7 +303,9 @@ Notes:
 
 If you have your own domain on Cloudflare, a **named tunnel** gives you a
 fixed address like `party.yourdomain.com` that doesn't change between
-sessions, and sync uses live Server-Sent Events through it. Setup is a
+sessions, and sync uses live Server-Sent Events through it. Set
+`PUBLIC_URL=https://party.yourdomain.com` so invite links use it even
+when you view the party at `localhost`. Setup is a
 one-time `cloudflared tunnel login` / `create` / DNS route — see
 Cloudflare's guide:
 https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/

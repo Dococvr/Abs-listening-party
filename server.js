@@ -14,6 +14,7 @@ const { URL } = require('url');
 
 const PORT = parseInt(process.env.PORT || '8080', 10);
 const DEFAULT_ABS_URL = (process.env.ABS_URL || '').replace(/\/+$/, '');
+const PUBLIC_URL = (process.env.PUBLIC_URL || '').trim().replace(/\/+$/, '');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
 const sessions = new Map(); // sid -> { sid, absUrl, token, refreshToken, username, createdAt, refreshPromise }
@@ -57,6 +58,53 @@ function getSession(req) {
   const sid = parseCookies(req).lp_session;
   // Return the stored object itself so refreshed tokens persist.
   return sid && sessions.has(sid) ? sessions.get(sid) : null;
+}
+/* ---------- Share-link origin ---------- */
+// The host usually views the party at localhost while friends need the
+// public tunnel address, so invite links should not blindly use the
+// browser's origin. PUBLIC_URL wins if set; otherwise look for a running
+// cloudflared Quick Tunnel via its loopback metrics server, which serves
+// {"hostname":"words.trycloudflare.com"} at /quicktunnel (default port
+// 20241, incrementing if taken). Loopback only, short timeouts, cached.
+let shareUrlCache = null; // { at, value: { shareOrigin, source } }
+let shareUrlPromise = null;
+function probeQuickTunnel(port) {
+  return new Promise((resolve) => {
+    const req = http.get({ host: '127.0.0.1', port, path: '/quicktunnel', timeout: 300 }, (resp) => {
+      let size = 0; const chunks = [];
+      resp.on('data', c => { size += c.length; if (size <= 8192) chunks.push(c); });
+      resp.on('end', () => {
+        if (resp.statusCode !== 200) return resolve(null);
+        try {
+          const hostname = String(JSON.parse(Buffer.concat(chunks).toString('utf8')).hostname || '').toLowerCase();
+          resolve(/^[a-z0-9-]+\.trycloudflare\.com$/.test(hostname) ? hostname : null);
+        } catch { resolve(null); }
+      });
+    });
+    req.on('timeout', () => req.destroy());
+    req.on('error', () => resolve(null));
+  });
+}
+function getShareUrl() {
+  if (/^https?:\/\//i.test(PUBLIC_URL)) {
+    return Promise.resolve({ shareOrigin: PUBLIC_URL, source: 'env' });
+  }
+  if (shareUrlCache && Date.now() - shareUrlCache.at < 30000) {
+    return Promise.resolve(shareUrlCache.value);
+  }
+  if (!shareUrlPromise) {
+    shareUrlPromise = Promise.all([20241, 20242, 20243, 20244, 20245].map(probeQuickTunnel))
+      .then((hostnames) => {
+        const hostname = hostnames.find(Boolean);
+        const value = hostname
+          ? { shareOrigin: 'https://' + hostname, source: 'cloudflared' }
+          : { shareOrigin: null, source: null };
+        shareUrlCache = { at: Date.now(), value };
+        return value;
+      })
+      .finally(() => { shareUrlPromise = null; });
+  }
+  return shareUrlPromise;
 }
 function sendJson(res, status, obj, extraHeaders) {
   const body = JSON.stringify(obj);
@@ -377,6 +425,10 @@ const server = http.createServer(async (req, res) => {
     const session = getSession(req);
     const needAuth = () => { if (!session) sendJson(res, 401, { error: 'not logged in' }); return !!session; };
 
+    if (p === '/api/share-url' && req.method === 'GET') {
+      if (!needAuth()) return;
+      return sendJson(res, 200, await getShareUrl());
+    }
     if (p === '/api/libraries' && req.method === 'GET') {
       if (!needAuth()) return;
       const r = await absRequest(session, 'GET', '/api/libraries');
