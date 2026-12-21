@@ -339,21 +339,45 @@ const server = http.createServer(async (req, res) => {
     let m = p.match(/^\/api\/libraries\/([^/]+)\/items$/);
     if (m && req.method === 'GET') {
       if (!needAuth()) return;
+      const limit = url.searchParams.get('limit') || '50';
+      const normalizeItem = it => {
+        const meta = (it.media && it.media.metadata) || {};
+        return { id: it.id, title: meta.title || 'Untitled', author: meta.authorName || meta.author || '', duration: (it.media && it.media.duration) || 0 };
+      };
+      const search = (url.searchParams.get('search') || '').trim();
+      if (search) {
+        // Audiobookshelf search is a separate endpoint; the items endpoint
+        // ignores a `search` param. Response: { book: [{ libraryItem }], ... }
+        const sqs = new URLSearchParams({ q: search, limit });
+        const sr = await absRequest(session, 'GET', `/api/libraries/${encodeURIComponent(m[1])}/search?${sqs}`);
+        if (sr.status === 200 && sr.json) {
+          const raw = sr.json.book || sr.json.books || sr.json.results || sr.json.items || [];
+          const items = (Array.isArray(raw) ? raw : [])
+            .map(entry => (entry && (entry.libraryItem || entry.item)) || entry)
+            .filter(it => it && it.id)
+            .map(normalizeItem);
+          return sendJson(res, 200, { total: items.length, items });
+        }
+        // Search endpoint failed: fall through to the plain items list and
+        // filter it here, so search still does something sensible.
+        const qs = new URLSearchParams({ limit, page: '0', minified: '1' });
+        const r = await absRequest(session, 'GET', `/api/libraries/${encodeURIComponent(m[1])}/items?${qs}`);
+        const results = (r.json && (r.json.results || r.json.items)) || [];
+        const q = search.toLowerCase();
+        const items = results.map(normalizeItem)
+          .filter(it => it.title.toLowerCase().includes(q) || it.author.toLowerCase().includes(q));
+        return sendJson(res, r.status === 200 ? 200 : 502, { total: items.length, items });
+      }
       const qs = new URLSearchParams({
-        limit: url.searchParams.get('limit') || '50',
+        limit,
         page: url.searchParams.get('page') || '0',
         minified: '1',
       });
-      const search = url.searchParams.get('search');
-      if (search) qs.set('search', search);
       const r = await absRequest(session, 'GET', `/api/libraries/${encodeURIComponent(m[1])}/items?${qs}`);
       const results = (r.json && (r.json.results || r.json.items)) || [];
       return sendJson(res, r.status === 200 ? 200 : 502, {
         total: (r.json && r.json.total) || results.length,
-        items: results.map(it => {
-          const meta = (it.media && it.media.metadata) || {};
-          return { id: it.id, title: meta.title || 'Untitled', author: meta.authorName || meta.author || '', duration: (it.media && it.media.duration) || 0 };
-        }),
+        items: results.map(normalizeItem),
       });
     }
     m = p.match(/^\/api\/items\/([^/]+)$/);
