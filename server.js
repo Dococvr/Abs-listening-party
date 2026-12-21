@@ -180,6 +180,53 @@ function absStream(session, absPath, req, res, retried) {
   req.on('close', () => upstream.destroy());
   upstream.end();
 }
+// Cover proxy. Ask ABS for an explicit JPEG at a bounded width: with no
+// format, ABS negotiates from Accept headers and may attempt a WebP
+// conversion that fails on some servers (seen on v3), leaving broken images.
+// If the converted image fails (non-200 or non-image), retry once with
+// raw=1 to get the original cover file untouched.
+function absCover(session, itemId, width, req, res, state) {
+  state = state || { attempt: 0, refreshed: false };
+  const params = state.attempt === 0
+    ? new URLSearchParams({ format: 'jpeg', width: String(width) })
+    : new URLSearchParams({ raw: '1' });
+  let url;
+  try { url = new URL(session.absUrl + `/api/items/${encodeURIComponent(itemId)}/cover?${params}`); }
+  catch { return sendJson(res, 400, { error: 'bad ABS url' }); }
+  url.searchParams.set('token', session.token || '');
+  const lib = url.protocol === 'https:' ? https : http;
+  const headers = { Authorization: 'Bearer ' + session.token, Accept: 'image/jpeg,image/png,image/*' };
+  const upstream = lib.request(url, { method: 'GET', headers, timeout: 30000 }, (resp) => {
+    const type = String(resp.headers['content-type'] || '');
+    if (resp.statusCode === 401 && !state.refreshed && session.refreshToken) {
+      resp.resume();
+      resp.on('end', async () => {
+        if (await refreshSession(session)) absCover(session, itemId, width, req, res, { attempt: state.attempt, refreshed: true });
+        else if (!res.headersSent) sendJson(res, 502, { error: 'Audiobookshelf session expired — sign in again' });
+      });
+      return;
+    }
+    if (resp.statusCode !== 200 || !type.startsWith('image/')) {
+      resp.resume(); // drain; nothing sent to client yet
+      resp.on('end', () => {
+        if (state.attempt === 0) return absCover(session, itemId, width, req, res, { attempt: 1, refreshed: state.refreshed });
+        if (!res.headersSent) sendJson(res, 404, { error: 'no cover available' });
+      });
+      return;
+    }
+    const out = { 'content-type': type, 'cache-control': 'private, max-age=3600' };
+    if (resp.headers['content-length']) out['content-length'] = resp.headers['content-length'];
+    res.writeHead(200, out);
+    resp.pipe(res);
+  });
+  upstream.on('timeout', () => upstream.destroy(new Error('timeout')));
+  upstream.on('error', () => {
+    if (state.attempt === 0 && !res.headersSent) return absCover(session, itemId, width, req, res, { attempt: 1, refreshed: state.refreshed });
+    if (!res.headersSent) sendJson(res, 502, { error: 'could not reach Audiobookshelf' }); else res.end();
+  });
+  req.on('close', () => upstream.destroy());
+  upstream.end();
+}
 function normalizeBook(item) {
   const media = (item && item.media) || {};
   const meta = media.metadata || {};
@@ -390,7 +437,8 @@ const server = http.createServer(async (req, res) => {
     m = p.match(/^\/api\/items\/([^/]+)\/cover$/);
     if (m && req.method === 'GET') {
       if (!needAuth()) return;
-      return absStream(session, `/api/items/${encodeURIComponent(m[1])}/cover`, req, res);
+      const w = Math.min(1000, Math.max(100, parseInt(url.searchParams.get('w'), 10) || 600));
+      return absCover(session, m[1], w, req, res);
     }
     m = p.match(/^\/api\/stream\/([^/]+)\/([^/]+)$/);
     if (m && req.method === 'GET') {
