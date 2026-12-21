@@ -16,7 +16,7 @@ const PORT = parseInt(process.env.PORT || '8080', 10);
 const DEFAULT_ABS_URL = (process.env.ABS_URL || '').replace(/\/+$/, '');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
-const sessions = new Map(); // sid -> { absUrl, token, username, createdAt }
+const sessions = new Map(); // sid -> { sid, absUrl, token, refreshToken, username, createdAt, refreshPromise }
 const rooms = new Map();    // code -> room
 const loginFails = new Map(); // ip -> { count, firstAt } — brute-force brake
 const LOGIN_MAX_FAILS = 10;
@@ -55,7 +55,8 @@ function parseCookies(req) {
 }
 function getSession(req) {
   const sid = parseCookies(req).lp_session;
-  return sid && sessions.has(sid) ? { sid, ...sessions.get(sid) } : null;
+  // Return the stored object itself so refreshed tokens persist.
+  return sid && sessions.has(sid) ? sessions.get(sid) : null;
 }
 function sendJson(res, status, obj, extraHeaders) {
   const body = JSON.stringify(obj);
@@ -76,7 +77,19 @@ function readBody(req) {
 }
 
 /* ---------- Audiobookshelf proxy helpers ---------- */
-function absRequest(session, method, absPath, body, extraHeaders) {
+// ABS auth shapes: v2 legacy login returns user.token. Since v2.26 (and
+// required in v3, which removed legacy tokens) login returns a short-lived
+// JWT access token plus a refresh token, in user.accessToken /
+// user.refreshToken or at the top level depending on version. Parse all.
+function extractTokens(json) {
+  if (!json || typeof json !== 'object') return {};
+  const u = (json.user && typeof json.user === 'object') ? json.user : {};
+  return {
+    accessToken: u.accessToken || json.accessToken || u.token || json.token || null,
+    refreshToken: u.refreshToken || json.refreshToken || null,
+  };
+}
+function rawAbsRequest(session, method, absPath, body, extraHeaders) {
   return new Promise((resolve, reject) => {
     let url;
     try { url = new URL(session.absUrl + absPath); } catch { return reject(new Error('bad ABS url')); }
@@ -97,7 +110,7 @@ function absRequest(session, method, absPath, body, extraHeaders) {
         const text = Buffer.concat(chunks).toString('utf8');
         let json = null;
         try { json = JSON.parse(text); } catch { /* non-JSON */ }
-        resolve({ status: resp.statusCode, json, text });
+        resolve({ status: resp.statusCode, json, text, headers: resp.headers });
       });
     });
     req.on('timeout', () => req.destroy(new Error('ABS request timed out')));
@@ -106,14 +119,54 @@ function absRequest(session, method, absPath, body, extraHeaders) {
     req.end();
   });
 }
+// Refresh the access token once; concurrent callers share the in-flight
+// promise so rotation doesn't stampede. Returns true on success.
+function refreshSession(session) {
+  if (!session.refreshToken) return Promise.resolve(false);
+  if (session.refreshPromise) return session.refreshPromise;
+  session.refreshPromise = (async () => {
+    try {
+      const r = await rawAbsRequest({ absUrl: session.absUrl, token: null }, 'POST', '/auth/refresh', null, {
+        'x-refresh-token': session.refreshToken,
+        'x-return-tokens': 'true',
+      });
+      if (r.status !== 200) return false;
+      const t = extractTokens(r.json);
+      if (!t.accessToken) return false;
+      session.token = t.accessToken;
+      if (t.refreshToken) session.refreshToken = t.refreshToken; // rotation
+      return true;
+    } catch { return false; }
+    finally { session.refreshPromise = null; }
+  })();
+  return session.refreshPromise;
+}
+async function absRequest(session, method, absPath, body, extraHeaders) {
+  const r = await rawAbsRequest(session, method, absPath, body, extraHeaders);
+  if (r.status === 401 && session.refreshToken && await refreshSession(session)) {
+    return rawAbsRequest(session, method, absPath, body, extraHeaders);
+  }
+  return r;
+}
 // Stream a binary ABS response (audio file / cover) through, forwarding Range.
-function absStream(session, absPath, req, res) {
+// absPath must not carry a token; the current token is appended per attempt
+// so a refresh-and-retry uses the new one.
+function absStream(session, absPath, req, res, retried) {
   let url;
   try { url = new URL(session.absUrl + absPath); } catch { return sendJson(res, 400, { error: 'bad ABS url' }); }
+  url.searchParams.set('token', session.token || '');
   const lib = url.protocol === 'https:' ? https : http;
   const headers = { Authorization: 'Bearer ' + session.token };
   if (req.headers.range) headers.Range = req.headers.range;
   const upstream = lib.request(url, { method: 'GET', headers, timeout: 60000 }, (resp) => {
+    if (resp.statusCode === 401 && !retried && session.refreshToken) {
+      resp.resume(); // drain before retry; nothing sent to client yet
+      resp.on('end', async () => {
+        if (await refreshSession(session)) absStream(session, absPath, req, res, true);
+        else if (!res.headersSent) sendJson(res, 502, { error: 'Audiobookshelf session expired — sign in again' });
+      });
+      return;
+    }
     const out = {};
     for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges', 'cache-control']) {
       if (resp.headers[h]) out[h] = resp.headers[h];
@@ -246,13 +299,19 @@ const server = http.createServer(async (req, res) => {
       if (!base || !username || !password) return sendJson(res, 400, { error: DEFAULT_ABS_URL ? 'username and password required' : 'server URL, username and password required' });
       if (!/^https?:\/\//i.test(base)) return sendJson(res, 400, { error: 'server URL must start with http:// or https://' });
       let r;
-      try { r = await absRequest({ absUrl: base, token: null }, 'POST', '/login', { username, password }); }
-      catch { return sendJson(res, 502, { error: 'could not reach that Audiobookshelf server' }); }
-      const token = r.json && r.json.user && r.json.user.token;
-      if (r.status !== 200 || !token) { noteLoginFail(ip); return sendJson(res, 401, { error: 'login failed — check your username and password' }); }
+      try {
+        // x-return-tokens asks ABS (v2.26+/v3) to return the refresh token
+        // in the JSON body instead of only as a cookie.
+        r = await rawAbsRequest({ absUrl: base, token: null }, 'POST', '/login', { username, password }, { 'x-return-tokens': 'true' });
+      } catch { return sendJson(res, 502, { error: 'could not reach that Audiobookshelf server' }); }
+      if (r.status === 401 || r.status === 403) { noteLoginFail(ip); return sendJson(res, 401, { error: 'login failed — check your username and password' }); }
+      const tokens = extractTokens(r.json);
+      if (r.status !== 200 || !tokens.accessToken) {
+        return sendJson(res, 502, { error: 'that Audiobookshelf server replied in an unexpected way — it may be a version this app does not support yet' });
+      }
       loginFails.delete(ip);
       const sid = rand(24);
-      sessions.set(sid, { absUrl: base, token, username: (r.json.user && r.json.user.username) || username, createdAt: Date.now() });
+      sessions.set(sid, { sid, absUrl: base, token: tokens.accessToken, refreshToken: tokens.refreshToken, username: (r.json.user && r.json.user.username) || username, createdAt: Date.now(), refreshPromise: null });
       const secure = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
       return sendJson(res, 200, { username: sessions.get(sid).username, ...(DEFAULT_ABS_URL ? {} : { absUrl: base }) },
         { 'Set-Cookie': `lp_session=${sid}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${7 * 24 * 3600}${secure}` });
@@ -307,12 +366,12 @@ const server = http.createServer(async (req, res) => {
     m = p.match(/^\/api\/items\/([^/]+)\/cover$/);
     if (m && req.method === 'GET') {
       if (!needAuth()) return;
-      return absStream(session, `/api/items/${encodeURIComponent(m[1])}/cover?token=${encodeURIComponent(session.token)}`, req, res);
+      return absStream(session, `/api/items/${encodeURIComponent(m[1])}/cover`, req, res);
     }
     m = p.match(/^\/api\/stream\/([^/]+)\/([^/]+)$/);
     if (m && req.method === 'GET') {
       if (!needAuth()) return;
-      return absStream(session, `/api/items/${encodeURIComponent(m[1])}/file/${encodeURIComponent(m[2])}?token=${encodeURIComponent(session.token)}`, req, res);
+      return absStream(session, `/api/items/${encodeURIComponent(m[1])}/file/${encodeURIComponent(m[2])}`, req, res);
     }
     if (p === '/api/progress' && req.method === 'POST') {
       if (!needAuth()) return;

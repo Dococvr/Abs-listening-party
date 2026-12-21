@@ -13,6 +13,9 @@ that don't support SSE (such as Cloudflare Quick Tunnels).
 ## Requirements
 
 - [Node.js](https://nodejs.org/en/download) 18+ (or [Docker](https://docs.docker.com/get-docker/))
+- Audiobookshelf **v2 or v3** — both the legacy v2 login token and the
+  v2.26+/v3 JWT access + refresh token sign-in are supported (access
+  tokens are refreshed automatically during a party)
 - An [Audiobookshelf](https://www.audiobookshelf.org/) server reachable
   **from the party server** (it proxies all Audiobookshelf traffic, so
   listeners only need to reach the party server)
