@@ -1,0 +1,407 @@
+#!/usr/bin/env node
+/*
+ * Audiobookshelf Listening Party
+ * Zero-dependency Node server: proxies Audiobookshelf (no CORS issues),
+ * keeps ABS tokens server-side in memory, syncs rooms over SSE + POST.
+ */
+'use strict';
+const http = require('http');
+const https = require('https');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { URL } = require('url');
+
+const PORT = parseInt(process.env.PORT || '8080', 10);
+const DEFAULT_ABS_URL = (process.env.ABS_URL || '').replace(/\/+$/, '');
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+const sessions = new Map(); // sid -> { absUrl, token, username, createdAt }
+const rooms = new Map();    // code -> room
+
+const rand = (n) => crypto.randomBytes(n).toString('hex');
+function roomCode() {
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let c;
+  do { c = Array.from(crypto.randomBytes(6), b => chars[b % chars.length]).join(''); }
+  while (rooms.has(c));
+  return c;
+}
+function parseCookies(req) {
+  const out = {};
+  for (const part of (req.headers.cookie || '').split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
+}
+function getSession(req) {
+  const sid = parseCookies(req).lp_session;
+  return sid && sessions.has(sid) ? { sid, ...sessions.get(sid) } : null;
+}
+function sendJson(res, status, obj, extraHeaders) {
+  const body = JSON.stringify(obj);
+  res.writeHead(status, { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body), ...(extraHeaders || {}) });
+  res.end(body);
+}
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0; const chunks = [];
+    req.on('data', c => { size += c.length; if (size > 1024 * 1024) { reject(new Error('body too large')); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => {
+      if (!chunks.length) return resolve({});
+      try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); }
+      catch { reject(new Error('invalid JSON')); }
+    });
+    req.on('error', reject);
+  });
+}
+
+/* ---------- Audiobookshelf proxy helpers ---------- */
+function absRequest(session, method, absPath, body, extraHeaders) {
+  return new Promise((resolve, reject) => {
+    let url;
+    try { url = new URL(session.absUrl + absPath); } catch { return reject(new Error('bad ABS url')); }
+    const lib = url.protocol === 'https:' ? https : http;
+    const payload = body != null ? JSON.stringify(body) : null;
+    const req = lib.request(url, {
+      method,
+      headers: {
+        ...(session.token ? { Authorization: 'Bearer ' + session.token } : {}),
+        ...(payload ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {}),
+        ...(extraHeaders || {}),
+      },
+      timeout: 30000,
+    }, (resp) => {
+      const chunks = [];
+      resp.on('data', c => chunks.push(c));
+      resp.on('end', () => {
+        const text = Buffer.concat(chunks).toString('utf8');
+        let json = null;
+        try { json = JSON.parse(text); } catch { /* non-JSON */ }
+        resolve({ status: resp.statusCode, json, text });
+      });
+    });
+    req.on('timeout', () => req.destroy(new Error('ABS request timed out')));
+    req.on('error', reject);
+    if (payload) req.write(payload);
+    req.end();
+  });
+}
+// Stream a binary ABS response (audio file / cover) through, forwarding Range.
+function absStream(session, absPath, req, res) {
+  let url;
+  try { url = new URL(session.absUrl + absPath); } catch { return sendJson(res, 400, { error: 'bad ABS url' }); }
+  const lib = url.protocol === 'https:' ? https : http;
+  const headers = { Authorization: 'Bearer ' + session.token };
+  if (req.headers.range) headers.Range = req.headers.range;
+  const upstream = lib.request(url, { method: 'GET', headers, timeout: 60000 }, (resp) => {
+    const out = {};
+    for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges', 'cache-control']) {
+      if (resp.headers[h]) out[h] = resp.headers[h];
+    }
+    if (!out['accept-ranges']) out['accept-ranges'] = 'bytes';
+    res.writeHead(resp.statusCode, out);
+    resp.pipe(res);
+  });
+  upstream.on('timeout', () => upstream.destroy(new Error('timeout')));
+  upstream.on('error', () => { if (!res.headersSent) sendJson(res, 502, { error: 'could not reach Audiobookshelf' }); else res.end(); });
+  req.on('close', () => upstream.destroy());
+  upstream.end();
+}
+function normalizeBook(item) {
+  const media = (item && item.media) || {};
+  const meta = media.metadata || {};
+  const tracks = (media.tracks || []).map((t, i) => ({
+    index: t.index != null ? t.index : i + 1,
+    title: t.title || ('Track ' + (i + 1)),
+    duration: Number(t.duration) || 0,
+    ino: String(t.ino != null ? t.ino : ''),
+    startOffset: Number(t.startOffset) || 0,
+  })).sort((a, b) => a.index - b.index);
+  // Compute start offsets if ABS didn't give usable ones
+  let acc = 0;
+  for (const t of tracks) { if (!t.startOffset && acc) t.startOffset = acc; acc = t.startOffset + t.duration; }
+  const duration = Number(media.duration) || acc || 0;
+  return {
+    itemId: item.id,
+    title: meta.title || 'Untitled',
+    author: meta.authorName || meta.author || '',
+    narrator: meta.narratorName || '',
+    duration,
+    tracks,
+    chapters: (media.chapters || []).map(c => ({ id: c.id, start: Number(c.start) || 0, end: Number(c.end) || 0, title: c.title || '' })),
+  };
+}
+
+/* ---------- Rooms / sync state ---------- */
+function currentPosition(room) {
+  const s = room.state;
+  let pos = s.position;
+  if (s.playing) pos += ((Date.now() - s.updatedAt) / 1000) * s.speed;
+  const dur = s.book ? s.book.duration : 0;
+  if (dur) pos = Math.min(pos, dur);
+  return Math.max(0, pos);
+}
+function roomSnapshot(room) {
+  return {
+    code: room.code,
+    hostId: room.hostId,
+    participants: [...room.participants.values()].map(p => ({ id: p.id, name: p.name, status: p.status, online: p.online })),
+    state: {
+      book: room.state.book,
+      position: currentPosition(room),
+      playing: room.state.playing,
+      speed: room.state.speed,
+      updatedAt: room.state.updatedAt,
+      serverTime: Date.now(),
+    },
+  };
+}
+function broadcast(room) {
+  const data = 'event: state\ndata: ' + JSON.stringify(roomSnapshot(room)) + '\n\n';
+  for (const client of room.sseClients) { try { client.write(data); } catch { /* gone */ } }
+}
+function setState(room, patch) {
+  // Freeze current position before applying changes so timing stays exact.
+  room.state.position = currentPosition(room);
+  Object.assign(room.state, patch);
+  room.state.updatedAt = Date.now();
+  broadcast(room);
+}
+function makeRoom(session, name) {
+  const code = roomCode();
+  const pid = rand(8);
+  const room = {
+    code, hostId: pid, createdAt: Date.now(), lastActivity: Date.now(),
+    participants: new Map([[pid, { id: pid, name: name || session.username, sessionId: session.sid, status: 'ready', online: true }]]),
+    sseClients: new Set(),
+    state: { book: null, position: 0, playing: false, speed: 1, updatedAt: Date.now() },
+  };
+  rooms.set(code, room);
+  return { room, pid };
+}
+function requireParticipant(req, res, code, pid) {
+  const session = getSession(req);
+  if (!session) { sendJson(res, 401, { error: 'not logged in' }); return null; }
+  const room = rooms.get((code || '').toUpperCase());
+  if (!room) { sendJson(res, 404, { error: 'room not found' }); return null; }
+  const participant = pid ? room.participants.get(pid) : null;
+  if (!participant || participant.sessionId !== session.sid) { sendJson(res, 403, { error: 'not in this room' }); return null; }
+  room.lastActivity = Date.now();
+  return { session, room, participant };
+}
+// Clean up abandoned rooms/sessions hourly-ish
+setInterval(() => {
+  const now = Date.now();
+  for (const [code, room] of rooms) {
+    if (room.sseClients.size === 0 && now - room.lastActivity > 2 * 60 * 60 * 1000) rooms.delete(code);
+  }
+  for (const [sid, s] of sessions) if (now - s.createdAt > 7 * 24 * 60 * 60 * 1000) sessions.delete(sid);
+}, 10 * 60 * 1000).unref();
+
+/* ---------- HTTP server ---------- */
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  const p = url.pathname;
+  try {
+    if (p === '/' || p === '/index.html') {
+      const file = path.join(PUBLIC_DIR, 'index.html');
+      fs.readFile(file, (err, data) => {
+        if (err) { res.writeHead(500); return res.end('index.html missing'); }
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+        res.end(data);
+      });
+      return;
+    }
+    if (p === '/api/config') return sendJson(res, 200, { defaultAbsUrl: DEFAULT_ABS_URL });
+
+    if (p === '/api/login' && req.method === 'POST') {
+      const { absUrl, username, password } = await readBody(req);
+      const base = String(absUrl || DEFAULT_ABS_URL || '').trim().replace(/\/+$/, '');
+      if (!base || !username || !password) return sendJson(res, 400, { error: 'server URL, username and password required' });
+      if (!/^https?:\/\//i.test(base)) return sendJson(res, 400, { error: 'server URL must start with http:// or https://' });
+      let r;
+      try { r = await absRequest({ absUrl: base, token: null }, 'POST', '/login', { username, password }); }
+      catch { return sendJson(res, 502, { error: 'could not reach that Audiobookshelf server' }); }
+      const token = r.json && r.json.user && r.json.user.token;
+      if (r.status !== 200 || !token) return sendJson(res, 401, { error: 'login failed — check URL, username and password' });
+      const sid = rand(24);
+      sessions.set(sid, { absUrl: base, token, username: (r.json.user && r.json.user.username) || username, createdAt: Date.now() });
+      const secure = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
+      return sendJson(res, 200, { username: sessions.get(sid).username, absUrl: base },
+        { 'Set-Cookie': `lp_session=${sid}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${7 * 24 * 3600}${secure}` });
+    }
+    if (p === '/api/logout' && req.method === 'POST') {
+      const sid = parseCookies(req).lp_session;
+      if (sid) sessions.delete(sid);
+      return sendJson(res, 200, { ok: true }, { 'Set-Cookie': 'lp_session=; HttpOnly; Path=/; Max-Age=0' });
+    }
+    if (p === '/api/me') {
+      const s = getSession(req);
+      return s ? sendJson(res, 200, { username: s.username, absUrl: s.absUrl }) : sendJson(res, 401, { error: 'not logged in' });
+    }
+
+    // Everything below needs a session
+    const session = getSession(req);
+    const needAuth = () => { if (!session) sendJson(res, 401, { error: 'not logged in' }); return !!session; };
+
+    if (p === '/api/libraries' && req.method === 'GET') {
+      if (!needAuth()) return;
+      const r = await absRequest(session, 'GET', '/api/libraries');
+      const libs = (r.json && (r.json.libraries || r.json.results)) || [];
+      return sendJson(res, r.status === 200 ? 200 : 502, { libraries: libs.map(l => ({ id: l.id, name: l.name, mediaType: l.mediaType })) });
+    }
+    let m = p.match(/^\/api\/libraries\/([^/]+)\/items$/);
+    if (m && req.method === 'GET') {
+      if (!needAuth()) return;
+      const qs = new URLSearchParams({
+        limit: url.searchParams.get('limit') || '50',
+        page: url.searchParams.get('page') || '0',
+        minified: '1',
+      });
+      const search = url.searchParams.get('search');
+      if (search) qs.set('search', search);
+      const r = await absRequest(session, 'GET', `/api/libraries/${encodeURIComponent(m[1])}/items?${qs}`);
+      const results = (r.json && (r.json.results || r.json.items)) || [];
+      return sendJson(res, r.status === 200 ? 200 : 502, {
+        total: (r.json && r.json.total) || results.length,
+        items: results.map(it => {
+          const meta = (it.media && it.media.metadata) || {};
+          return { id: it.id, title: meta.title || 'Untitled', author: meta.authorName || meta.author || '', duration: (it.media && it.media.duration) || 0 };
+        }),
+      });
+    }
+    m = p.match(/^\/api\/items\/([^/]+)$/);
+    if (m && req.method === 'GET') {
+      if (!needAuth()) return;
+      const r = await absRequest(session, 'GET', `/api/items/${encodeURIComponent(m[1])}?expanded=1`);
+      if (r.status !== 200 || !r.json) return sendJson(res, 502, { error: 'could not load that book' });
+      return sendJson(res, 200, { book: normalizeBook(r.json) });
+    }
+    m = p.match(/^\/api\/items\/([^/]+)\/cover$/);
+    if (m && req.method === 'GET') {
+      if (!needAuth()) return;
+      return absStream(session, `/api/items/${encodeURIComponent(m[1])}/cover?token=${encodeURIComponent(session.token)}`, req, res);
+    }
+    m = p.match(/^\/api\/stream\/([^/]+)\/([^/]+)$/);
+    if (m && req.method === 'GET') {
+      if (!needAuth()) return;
+      return absStream(session, `/api/items/${encodeURIComponent(m[1])}/file/${encodeURIComponent(m[2])}?token=${encodeURIComponent(session.token)}`, req, res);
+    }
+    if (p === '/api/progress' && req.method === 'POST') {
+      if (!needAuth()) return;
+      const { itemId, currentTime, duration } = await readBody(req);
+      if (!itemId || currentTime == null) return sendJson(res, 400, { error: 'itemId and currentTime required' });
+      const dur = Number(duration) || 0;
+      const r = await absRequest(session, 'PATCH', `/api/me/progress/${encodeURIComponent(itemId)}`, {
+        currentTime: Number(currentTime), duration: dur, progress: dur ? Number(currentTime) / dur : 0,
+      });
+      return sendJson(res, r.status < 300 ? 200 : 502, { ok: r.status < 300 });
+    }
+
+    if (p === '/api/rooms' && req.method === 'POST') {
+      if (!needAuth()) return;
+      const { name } = await readBody(req);
+      const { room, pid } = makeRoom(session, String(name || '').slice(0, 40));
+      return sendJson(res, 200, { code: room.code, pid, room: roomSnapshot(room) });
+    }
+    m = p.match(/^\/api\/rooms\/([^/]+)\/join$/);
+    if (m && req.method === 'POST') {
+      if (!needAuth()) return;
+      const room = rooms.get(m[1].toUpperCase());
+      if (!room) return sendJson(res, 404, { error: 'room not found — check the code' });
+      const { name } = await readBody(req);
+      const pid = rand(8);
+      room.participants.set(pid, { id: pid, name: String(name || session.username).slice(0, 40), sessionId: session.sid, status: 'ready', online: true });
+      room.lastActivity = Date.now();
+      broadcast(room);
+      return sendJson(res, 200, { code: room.code, pid, room: roomSnapshot(room) });
+    }
+    m = p.match(/^\/api\/rooms\/([^/]+)\/events$/);
+    if (m && req.method === 'GET') {
+      const ctx = requireParticipant(req, res, m[1], url.searchParams.get('pid'));
+      if (!ctx) return;
+      const { room, participant } = ctx;
+      res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
+      res.write('event: state\ndata: ' + JSON.stringify(roomSnapshot(room)) + '\n\n');
+      participant.online = true;
+      room.sseClients.add(res);
+      broadcast(room);
+      const ping = setInterval(() => { try { res.write(': ping\n\n'); } catch { /* gone */ } }, 25000);
+      req.on('close', () => {
+        clearInterval(ping);
+        room.sseClients.delete(res);
+        participant.online = false;
+        room.lastActivity = Date.now();
+        broadcast(room);
+      });
+      return;
+    }
+    m = p.match(/^\/api\/rooms\/([^/]+)\/control$/);
+    if (m && req.method === 'POST') {
+      const body = await readBody(req);
+      const ctx = requireParticipant(req, res, m[1], body.pid);
+      if (!ctx) return;
+      const { room, participant } = ctx;
+      const isHost = room.hostId === participant.id;
+      const dur = room.state.book ? room.state.book.duration : 0;
+      const clamp = (v) => Math.max(0, dur ? Math.min(Number(v) || 0, dur) : Number(v) || 0);
+      switch (body.action) {
+        case 'play': // anyone
+          setState(room, { playing: true, ...(body.position != null ? { position: clamp(body.position) } : {}) });
+          break;
+        case 'pause': // anyone
+          setState(room, { playing: false, ...(body.position != null ? { position: clamp(body.position) } : {}) });
+          break;
+        case 'seek':
+          if (!isHost) return sendJson(res, 403, { error: 'only the host can seek' });
+          setState(room, { position: clamp(body.position) });
+          break;
+        case 'speed': {
+          if (!isHost) return sendJson(res, 403, { error: 'only the host can change speed' });
+          const speed = Math.min(3, Math.max(0.5, Number(body.speed) || 1));
+          setState(room, { speed });
+          break;
+        }
+        case 'setBook': {
+          if (!isHost) return sendJson(res, 403, { error: 'only the host can pick the book' });
+          if (!body.itemId) return sendJson(res, 400, { error: 'itemId required' });
+          const r = await absRequest(ctx.session, 'GET', `/api/items/${encodeURIComponent(body.itemId)}?expanded=1`);
+          if (r.status !== 200 || !r.json) return sendJson(res, 502, { error: 'could not load that book from Audiobookshelf' });
+          const book = normalizeBook(r.json);
+          if (!book.tracks.length) return sendJson(res, 400, { error: 'that item has no audio tracks' });
+          setState(room, { book, position: clamp(body.position || 0), playing: false });
+          break;
+        }
+        case 'status':
+          participant.status = ['ready', 'buffering', 'paused'].includes(body.status) ? body.status : 'ready';
+          broadcast(room);
+          break;
+        default:
+          return sendJson(res, 400, { error: 'unknown action' });
+      }
+      return sendJson(res, 200, { ok: true, room: roomSnapshot(room) });
+    }
+    m = p.match(/^\/api\/rooms\/([^/]+)\/leave$/);
+    if (m && req.method === 'POST') {
+      const body = await readBody(req);
+      const ctx = requireParticipant(req, res, m[1], body.pid);
+      if (!ctx) return;
+      const { room, participant } = ctx;
+      room.participants.delete(participant.id);
+      if (room.participants.size === 0) { rooms.delete(room.code); }
+      else {
+        if (room.hostId === participant.id) room.hostId = [...room.participants.values()][0].id;
+        broadcast(room);
+      }
+      return sendJson(res, 200, { ok: true });
+    }
+
+    return sendJson(res, 404, { error: 'not found' });
+  } catch (err) {
+    if (!res.headersSent) sendJson(res, 500, { error: 'server error' });
+    else res.end();
+  }
+});
+server.listen(PORT, () => console.log(`Audiobookshelf Listening Party on http://localhost:${PORT}` + (DEFAULT_ABS_URL ? ` (default ABS: ${DEFAULT_ABS_URL})` : '')));

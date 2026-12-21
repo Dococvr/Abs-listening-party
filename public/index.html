@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listening Party</title>
+<style>
+  :root{--bg:#121418;--card:#1c1f26;--card2:#242833;--text:#eef0f4;--muted:#9aa3b2;--accent:#e8a33d;--ok:#4caf7d;--bad:#e05d5d}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  .wrap{max-width:760px;margin:0 auto;padding:16px}
+  h1{font-size:1.4rem;margin:.4em 0} h2{font-size:1.05rem;margin:.2em 0 .6em}
+  .card{background:var(--card);border-radius:14px;padding:16px;margin:14px 0}
+  label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
+  input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #343a47;background:var(--card2);color:var(--text);font-size:1rem}
+  button{background:var(--accent);color:#1a1206;border:0;border-radius:10px;padding:12px 18px;font-size:1rem;font-weight:600;cursor:pointer}
+  button.secondary{background:var(--card2);color:var(--text);border:1px solid #343a47}
+  button:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+  .muted{color:var(--muted);font-size:.9rem}.err{color:var(--bad);min-height:1.2em}
+  .hidden{display:none!important}
+  #cover{width:150px;height:150px;object-fit:cover;border-radius:12px;background:var(--card2)}
+  .bookhead{display:flex;gap:16px;align-items:center}
+  #playBtn{width:84px;height:84px;border-radius:50%;font-size:2rem;flex:0 0 auto}
+  #seek{width:100%;accent-color:var(--accent);height:32px}
+  .times{display:flex;justify-content:space-between;color:var(--muted);font-variant-numeric:tabular-nums}
+  .code{font-size:1.6rem;letter-spacing:.25em;font-weight:700}
+  .pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--card2);font-size:.8rem;color:var(--muted)}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-right:6px}
+  .dot.on{background:var(--ok)} .dot.buf{background:var(--accent)}
+  ul{list-style:none;padding:0;margin:0} li{padding:8px 4px;border-bottom:1px solid #2a2f3a}
+  .chapter{cursor:pointer}.chapter.current{color:var(--accent);font-weight:600}
+  .item{cursor:pointer;display:flex;gap:12px;align-items:center}.item img{width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--card2)}
+  #joinOverlay{position:fixed;inset:0;background:rgba(10,11,14,.92);display:flex;align-items:center;justify-content:center;z-index:10;padding:20px}
+  #joinOverlay .card{max-width:420px;text-align:center}
+  #bigJoin{font-size:1.3rem;padding:18px 34px;border-radius:14px}
+  @media(max-width:560px){.bookhead{flex-direction:column;text-align:center}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎧 Listening Party</h1>
+  <p class="muted" id="whoami"></p>
+
+  <section id="loginCard" class="card">
+    <h2>Sign in to Audiobookshelf</h2>
+    <p class="muted">Use your own Audiobookshelf account. Your password goes to the party server only to log in to Audiobookshelf; it isn't stored.</p>
+    <label>Audiobookshelf server URL</label>
+    <input id="absUrl" placeholder="https://audiobooks.example.com" autocomplete="url">
+    <label>Username</label>
+    <input id="username" autocomplete="username">
+    <label>Password</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <p class="err" id="loginErr"></p>
+    <button id="loginBtn">Sign in</button>
+  </section>
+
+  <section id="roomCard" class="card hidden">
+    <h2>Start or join a party</h2>
+    <label>Your display name</label>
+    <input id="displayName" placeholder="e.g. Andrew">
+    <div class="row" style="margin-top:14px"><button id="createBtn">Create party</button></div>
+    <label>…or join with a code</label>
+    <div class="row">
+      <input id="joinCode" placeholder="ABC123" style="text-transform:uppercase">
+      <button id="joinBtn" class="secondary">Join</button>
+    </div>
+    <p class="err" id="roomErr"></p>
+    <button id="logoutBtn" class="secondary">Sign out</button>
+  </section>
+
+  <section id="partyCard" class="hidden">
+    <div class="card">
+      <div class="row">
+        <div>Room code<br><span class="code" id="roomCode"></span></div>
+        <button id="copyBtn" class="secondary">Copy invite link</button>
+        <button id="leaveBtn" class="secondary">Leave</button>
+      </div>
+      <p class="muted" id="hostNote"></p>
+      <h2>Listening</h2>
+      <ul id="participants"></ul>
+    </div>
+
+    <div class="card" id="pickerCard">
+      <h2>Pick a book <span class="muted">(host)</span></h2>
+      <label>Library</label>
+      <select id="librarySel"></select>
+      <label>Search</label>
+      <input id="searchBox" placeholder="Search title or author…">
+      <ul id="items"></ul>
+    </div>
+
+    <div class="card" id="playerCard">
+      <div class="bookhead">
+        <img id="cover" alt="">
+        <div>
+          <h2 id="bookTitle">No book picked yet</h2>
+          <p class="muted" id="bookAuthor"></p>
+          <p class="muted" id="chapterNow"></p>
+        </div>
+      </div>
+      <input type="range" id="seek" min="0" max="0" step="1" value="0">
+      <div class="times"><span id="tNow">0:00</span><span id="tLeft"></span><span id="tDur">0:00</span></div>
+      <div class="row" style="margin-top:10px;align-items:center">
+        <button id="backBtn" class="secondary">−30s</button>
+        <button id="playBtn">▶</button>
+        <button id="fwdBtn" class="secondary">+30s</button>
+        <select id="speedSel" style="flex:0 0 110px">
+          <option>0.75</option><option>0.9</option><option selected>1</option><option>1.1</option>
+          <option>1.25</option><option>1.5</option><option>1.75</option><option>2</option>
+        </select>
+      </div>
+      <p class="muted">Anyone can play/pause. The host controls seeking, speed and the book.</p>
+      <h2>Chapters</h2>
+      <ul id="chapters"></ul>
+    </div>
+  </section>
+</div>
+
+<div id="joinOverlay" class="hidden">
+  <div class="card">
+    <h2 id="overlayTitle">Ready?</h2>
+    <p class="muted" id="overlayText">Tap to join the party audio at the current position.</p>
+    <button id="bigJoin">Join &amp; listen</button>
+  </div>
+</div>
+
+<audio id="audio" preload="auto"></audio>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const audio = $('audio');
+let me = null, room = null, pid = null, es = null;
+let gestureReady = false;
+let currentTrackIdx = -1;
+let lastStatus = '', lastStatusAt = 0;
+let serverClockOffset = 0;
+
+async function api(method, path, body) {
+  const r = await fetch(path, { method, headers: body ? {'Content-Type':'application/json'} : {}, body: body ? JSON.stringify(body) : undefined });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
+  return data;
+}
+const fmt = s => { s = Math.max(0, Math.floor(s||0)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return (h ? h + ':' + String(m).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0'); };
+const isHost = () => room && room.hostId === pid;
+const book = () => room && room.state.book;
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function targetPosition() {
+  if (!room) return 0;
+  const s = room.state;
+  let pos = s.position;
+  if (s.playing) pos += Math.max(0, (Date.now() + serverClockOffset - s.updatedAt) / 1000) * s.speed;
+  return book() ? Math.min(pos, book().duration) : pos;
+}
+function trackFor(pos) {
+  const b = book(); if (!b || !b.tracks.length) return null;
+  let idx = b.tracks.findIndex(t => pos < t.startOffset + t.duration);
+  if (idx < 0) idx = b.tracks.length - 1;
+  return { idx, track: b.tracks[idx], offset: Math.max(0, pos - b.tracks[idx].startOffset) };
+}
+function localPosition() {
+  const b = book(); if (!b || currentTrackIdx < 0) return 0;
+  return b.tracks[currentTrackIdx].startOffset + (audio.currentTime || 0);
+}
+function loadAt(pos, autoplay) {
+  const t = trackFor(pos); if (!t) return;
+  if (t.idx !== currentTrackIdx) {
+    currentTrackIdx = t.idx;
+    audio.src = '/api/stream/' + encodeURIComponent(book().itemId) + '/' + encodeURIComponent(t.track.ino);
+    audio.load();
+    audio.addEventListener('loadedmetadata', function once() {
+      audio.removeEventListener('loadedmetadata', once);
+      try { audio.currentTime = t.offset; } catch(e) {}
+      if (autoplay && gestureReady) audio.play().catch(()=>{});
+    });
+  } else {
+    if (Math.abs(audio.currentTime - t.offset) > 0.5) { try { audio.currentTime = t.offset; } catch(e) {} }
+    if (autoplay && gestureReady && audio.paused) audio.play().catch(()=>{});
+  }
+}
+
+function applyState() {
+  if (!room) return;
+  const s = room.state, b = s.book;
+  $('roomCode').textContent = room.code;
+  $('hostNote').textContent = isHost() ? 'You are the host.' : 'Host controls seek, speed and book choice.';
+  $('pickerCard').classList.toggle('hidden', !isHost());
+  $('participants').innerHTML = room.participants.map(p =>
+    '<li><span class="dot ' + (p.online ? (p.status==='buffering' ? 'buf' : 'on') : '') + '"></span>' +
+    escapeHtml(p.name) + (p.id === room.hostId ? ' <span class="pill">host</span>' : '') +
+    (p.id === pid ? ' <span class="pill">you</span>' : '') +
+    ' <span class="muted">' + (p.online ? p.status : 'offline') + '</span></li>').join('');
+  $('playBtn').textContent = s.playing ? '⏸' : '▶';
+  if (document.activeElement !== $('speedSel')) $('speedSel').value = String(s.speed);
+  $('speedSel').disabled = !isHost();
+  $('seek').disabled = !isHost();
+  $('backBtn').disabled = $('fwdBtn').disabled = !isHost();
+
+  if (!b) { $('bookTitle').textContent = 'No book picked yet'; return; }
+  if ($('bookTitle').dataset.itemId !== b.itemId) {
+    $('bookTitle').dataset.itemId = b.itemId;
+    $('bookTitle').textContent = b.title;
+    $('bookAuthor').textContent = [b.author, b.narrator && ('narrated by ' + b.narrator)].filter(Boolean).join(' · ');
+    $('cover').src = '/api/items/' + encodeURIComponent(b.itemId) + '/cover';
+    $('seek').max = Math.floor(b.duration);
+    $('tDur').textContent = fmt(b.duration);
+    $('chapters').innerHTML = b.chapters.map((c,i) =>
+      '<li class="chapter" data-start="' + c.start + '">' + escapeHtml(c.title || ('Chapter ' + (i+1))) +
+      ' <span class="muted">' + fmt(c.start) + '</span></li>').join('');
+    document.querySelectorAll('.chapter').forEach(el => el.onclick = () => { if (isHost()) control({action:'seek', position:Number(el.dataset.start)}); });
+    currentTrackIdx = -1;
+  }
+  const target = targetPosition();
+  if (!gestureReady) {
+    $('joinOverlay').classList.remove('hidden');
+    $('overlayTitle').textContent = b.title;
+    $('overlayText').textContent = s.playing ? 'The party is listening now — tap to join at the current position.' : 'Tap to get ready; playback starts when someone presses play.';
+    return;
+  }
+  $('joinOverlay').classList.add('hidden');
+  const drift = target - localPosition();
+  if (currentTrackIdx < 0 || Math.abs(drift) > 2) {
+    loadAt(target, s.playing);
+    if (!s.playing) audio.pause();
+  } else {
+    audio.playbackRate = s.speed * (Math.abs(drift) > 0.3 ? (drift > 0 ? 1.05 : 0.95) : 1);
+    if (s.playing && audio.paused) audio.play().catch(()=>{});
+    if (!s.playing && !audio.paused) audio.pause();
+  }
+}
+
+async function control(payload) {
+  try {
+    const r = await api('POST', '/api/rooms/' + room.code + '/control', { pid, ...payload });
+    if (r.room) { room = r.room; serverClockOffset = room.state.serverTime - Date.now(); applyState(); }
+  } catch (e) { console.warn(e.message); }
+}
+function reportStatus(status) {
+  const now = Date.now();
+  if (status === lastStatus && now - lastStatusAt < 5000) return;
+  lastStatus = status; lastStatusAt = now;
+  if (room) api('POST', '/api/rooms/' + room.code + '/control', { pid, action:'status', status }).catch(()=>{});
+}
+audio.addEventListener('waiting', () => reportStatus('buffering'));
+audio.addEventListener('playing', () => reportStatus('ready'));
+audio.addEventListener('canplay', () => reportStatus('ready'));
+audio.addEventListener('ended', () => {
+  const b = book(); if (!b) return;
+  const next = currentTrackIdx + 1;
+  if (next < b.tracks.length) loadAt(b.tracks[next].startOffset + 0.01, room.state.playing);
+  else if (room.state.playing) control({ action:'pause', position: b.duration });
+});
+setInterval(() => {
+  if (!room || !book()) return;
+  const pos = gestureReady && currentTrackIdx >= 0 ? localPosition() : targetPosition();
+  if (document.activeElement !== $('seek')) $('seek').value = Math.floor(pos);
+  $('tNow').textContent = fmt(pos);
+  $('tLeft').textContent = '-' + fmt(book().duration - pos);
+  const ch = [...book().chapters].reverse().find(c => pos >= c.start);
+  $('chapterNow').textContent = ch ? ch.title : '';
+  document.querySelectorAll('.chapter').forEach(el => el.classList.toggle('current', !!ch && Number(el.dataset.start) === ch.start));
+  if (gestureReady && room.state.playing && currentTrackIdx >= 0 && !audio.paused) {
+    const drift = targetPosition() - localPosition();
+    if (Math.abs(drift) > 2) loadAt(targetPosition(), true);
+    else audio.playbackRate = room.state.speed * (Math.abs(drift) > 0.3 ? (drift > 0 ? 1.05 : 0.95) : 1);
+  }
+}, 1000);
+setInterval(() => saveProgress(), 30000);
+function saveProgress() {
+  if (!book() || currentTrackIdx < 0) return;
+  api('POST', '/api/progress', { itemId: book().itemId, currentTime: localPosition(), duration: book().duration }).catch(()=>{});
+}
+
+$('playBtn').onclick = () => {
+  gestureReady = true;
+  if (!room || !book()) return;
+  if (room.state.playing) { control({ action:'pause', position: targetPosition() }); saveProgress(); }
+  else control({ action:'play', position: targetPosition() });
+};
+$('bigJoin').onclick = () => { gestureReady = true; $('joinOverlay').classList.add('hidden'); applyState(); };
+$('seek').addEventListener('change', e => control({ action:'seek', position: Number(e.target.value) }));
+$('backBtn').onclick = () => control({ action:'seek', position: Math.max(0, targetPosition() - 30) });
+$('fwdBtn').onclick = () => control({ action:'seek', position: targetPosition() + 30 });
+$('speedSel').onchange = e => control({ action:'speed', speed: Number(e.target.value) });
+$('copyBtn').onclick = async () => {
+  const link = location.origin + location.pathname + '?room=' + room.code;
+  try { await navigator.clipboard.writeText(link); $('copyBtn').textContent = 'Copied!'; }
+  catch(e) { prompt('Invite link:', link); }
+  setTimeout(() => $('copyBtn').textContent = 'Copy invite link', 2000);
+};
+$('leaveBtn').onclick = async () => {
+  saveProgress();
+  try { await api('POST', '/api/rooms/' + room.code + '/leave', { pid }); } catch(e) {}
+  if (es) es.close();
+  room = null; pid = null; currentTrackIdx = -1; audio.pause(); audio.removeAttribute('src');
+  $('partyCard').classList.add('hidden'); $('roomCard').classList.remove('hidden');
+  history.replaceState(null, '', location.pathname);
+};
+
+let searchTimer = null;
+async function loadLibraries() {
+  const { libraries } = await api('GET', '/api/libraries');
+  $('librarySel').innerHTML = libraries.map(l => '<option value="' + l.id + '">' + escapeHtml(l.name) + '</option>').join('');
+  if (libraries.length) loadItems();
+}
+async function loadItems() {
+  const lib = $('librarySel').value; if (!lib) return;
+  const q = encodeURIComponent($('searchBox').value.trim());
+  const { items } = await api('GET', '/api/libraries/' + encodeURIComponent(lib) + '/items?limit=50' + (q ? '&search=' + q : ''));
+  $('items').innerHTML = items.map(it =>
+    '<li class="item" data-id="' + it.id + '"><img src="/api/items/' + encodeURIComponent(it.id) + '/cover" alt="">' +
+    '<div><div>' + escapeHtml(it.title) + '</div><div class="muted">' + escapeHtml(it.author) +
+    (it.duration ? ' · ' + fmt(it.duration) : '') + '</div></div></li>').join('') || '<li class="muted">No books found</li>';
+  document.querySelectorAll('.item').forEach(el => el.onclick = () => control({ action:'setBook', itemId: el.dataset.id }));
+}
+$('librarySel').onchange = loadItems;
+$('searchBox').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(loadItems, 350); });
+
+function enterRoom(data) {
+  room = data.room; pid = data.pid;
+  serverClockOffset = room.state.serverTime - Date.now();
+  $('roomCard').classList.add('hidden');
+  $('partyCard').classList.remove('hidden');
+  history.replaceState(null, '', '?room=' + room.code);
+  if (es) es.close();
+  es = new EventSource('/api/rooms/' + room.code + '/events?pid=' + encodeURIComponent(pid));
+  es.addEventListener('state', e => {
+    room = JSON.parse(e.data);
+    serverClockOffset = room.state.serverTime - Date.now();
+    applyState();
+  });
+  applyState();
+  if (isHost()) loadLibraries().catch(()=>{});
+}
+$('createBtn').onclick = async () => {
+  $('roomErr').textContent = '';
+  try { enterRoom(await api('POST', '/api/rooms', { name: $('displayName').value.trim() })); }
+  catch (e) { $('roomErr').textContent = e.message; }
+};
+$('joinBtn').onclick = async () => {
+  $('roomErr').textContent = '';
+  const code = $('joinCode').value.trim().toUpperCase();
+  if (!code) return;
+  try { enterRoom(await api('POST', '/api/rooms/' + encodeURIComponent(code) + '/join', { name: $('displayName').value.trim() })); }
+  catch (e) { $('roomErr').textContent = e.message; }
+};
+$('loginBtn').onclick = async () => {
+  $('loginErr').textContent = '';
+  try {
+    me = await api('POST', '/api/login', { absUrl: $('absUrl').value.trim(), username: $('username').value.trim(), password: $('password').value });
+    $('password').value = '';
+    showRoomCard();
+  } catch (e) { $('loginErr').textContent = e.message; }
+};
+$('logoutBtn').onclick = async () => { await api('POST', '/api/logout').catch(()=>{}); location.reload(); };
+function showRoomCard() {
+  $('loginCard').classList.add('hidden');
+  $('roomCard').classList.remove('hidden');
+  $('whoami').textContent = 'Signed in as ' + me.username + ' · ' + me.absUrl;
+  if (!$('displayName').value) $('displayName').value = me.username;
+}
+(async () => {
+  const cfg = await api('GET', '/api/config').catch(() => ({}));
+  if (cfg.defaultAbsUrl) $('absUrl').value = cfg.defaultAbsUrl;
+  const params = new URLSearchParams(location.search);
+  if (params.get('room')) $('joinCode').value = params.get('room').toUpperCase();
+  try { me = await api('GET', '/api/me'); showRoomCard(); } catch(e) {}
+})();
+</script>
+</body>
+</html>
