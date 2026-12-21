@@ -318,6 +318,14 @@ const server = http.createServer(async (req, res) => {
       broadcast(room);
       return sendJson(res, 200, { code: room.code, pid, room: roomSnapshot(room) });
     }
+    // Polling fallback for proxies that don't support SSE (e.g. Cloudflare Quick Tunnels).
+    m = p.match(/^\/api\/rooms\/([^/]+)\/state$/);
+    if (m && req.method === 'GET') {
+      const ctx = requireParticipant(req, res, m[1], url.searchParams.get('pid'));
+      if (!ctx) return;
+      ctx.participant.online = true;
+      return sendJson(res, 200, roomSnapshot(ctx.room));
+    }
     m = p.match(/^\/api\/rooms\/([^/]+)\/events$/);
     if (m && req.method === 'GET') {
       const ctx = requireParticipant(req, res, m[1], url.searchParams.get('pid'));

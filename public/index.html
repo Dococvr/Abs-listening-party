@@ -75,7 +75,7 @@
         <button id="copyBtn" class="secondary">Copy invite link</button>
         <button id="leaveBtn" class="secondary">Leave</button>
       </div>
-      <p class="muted" id="hostNote"></p>
+      <p class="muted"><span id="hostNote"></span> <span class="pill" id="connNote"></span></p>
       <h2>Listening</h2>
       <ul id="participants"></ul>
     </div>
@@ -131,6 +131,7 @@
 const $ = id => document.getElementById(id);
 const audio = $('audio');
 let me = null, room = null, pid = null, es = null;
+let pollTimer = null, sseTimer = null;
 let gestureReady = false;
 let currentTrackIdx = -1;
 let lastStatus = '', lastStatusAt = 0;
@@ -293,7 +294,7 @@ $('copyBtn').onclick = async () => {
 $('leaveBtn').onclick = async () => {
   saveProgress();
   try { await api('POST', '/api/rooms/' + room.code + '/leave', { pid }); } catch(e) {}
-  if (es) es.close();
+  stopSync();
   room = null; pid = null; currentTrackIdx = -1; audio.pause(); audio.removeAttribute('src');
   $('partyCard').classList.add('hidden'); $('roomCard').classList.remove('hidden');
   history.replaceState(null, '', location.pathname);
@@ -318,19 +319,61 @@ async function loadItems() {
 $('librarySel').onchange = loadItems;
 $('searchBox').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(loadItems, 350); });
 
+function handleSnapshot(snapshot) {
+  room = snapshot;
+  serverClockOffset = room.state.serverTime - Date.now();
+  applyState();
+}
+function setConnNote(mode) {
+  $('connNote').textContent = mode === 'live' ? '● live sync' : mode === 'polling' ? '● polling sync' : '';
+}
+function stopPolling() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+function stopSync() {
+  stopPolling();
+  if (sseTimer) { clearTimeout(sseTimer); sseTimer = null; }
+  if (es) { es.close(); es = null; }
+  setConnNote('');
+}
+function startPolling(code, myPid) {
+  if (pollTimer) return; // already polling; never stack intervals
+  setConnNote('polling');
+  const poll = async () => {
+    if (!room || room.code !== code || pid !== myPid) { stopPolling(); return; }
+    try {
+      const snapshot = await api('GET', '/api/rooms/' + encodeURIComponent(code) + '/state?pid=' + encodeURIComponent(myPid));
+      if (room && room.code === code && pid === myPid) handleSnapshot(snapshot);
+    } catch (e) { /* transient; next poll retries */ }
+  };
+  poll();
+  pollTimer = setInterval(poll, 1000);
+}
+function connectSync(code, myPid) {
+  stopSync();
+  let sseAlive = false;
+  es = new EventSource('/api/rooms/' + encodeURIComponent(code) + '/events?pid=' + encodeURIComponent(myPid));
+  // Some proxies (e.g. Cloudflare Quick Tunnels) don't support SSE: if no
+  // message arrives promptly, or the stream errors, fall back to polling.
+  sseTimer = setTimeout(() => { if (!sseAlive) startPolling(code, myPid); }, 3000);
+  es.addEventListener('state', e => {
+    sseAlive = true;
+    if (sseTimer) { clearTimeout(sseTimer); sseTimer = null; }
+    stopPolling();
+    setConnNote('live');
+    handleSnapshot(JSON.parse(e.data));
+  });
+  es.addEventListener('error', () => {
+    if (!sseAlive && room && room.code === code && pid === myPid) startPolling(code, myPid);
+  });
+}
 function enterRoom(data) {
   room = data.room; pid = data.pid;
   serverClockOffset = room.state.serverTime - Date.now();
   $('roomCard').classList.add('hidden');
   $('partyCard').classList.remove('hidden');
   history.replaceState(null, '', '?room=' + room.code);
-  if (es) es.close();
-  es = new EventSource('/api/rooms/' + room.code + '/events?pid=' + encodeURIComponent(pid));
-  es.addEventListener('state', e => {
-    room = JSON.parse(e.data);
-    serverClockOffset = room.state.serverTime - Date.now();
-    applyState();
-  });
+  connectSync(room.code, pid);
   applyState();
   if (isHost()) loadLibraries().catch(()=>{});
 }

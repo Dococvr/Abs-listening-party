@@ -7,7 +7,8 @@ within about a second). Anyone can play/pause; the host picks the book and
 controls seeking and speed.
 
 No external dependencies — just Node.js built-ins. Realtime sync uses
-Server-Sent Events + POST, so it works behind most reverse proxies.
+Server-Sent Events + POST, with an automatic polling fallback for proxies
+that don't support SSE (such as Cloudflare Quick Tunnels).
 
 ## Requirements
 
@@ -35,6 +36,7 @@ only, so there is nothing to `npm install`. Everything you might need:
 | Git | https://git-scm.com/downloads | Optional: cloning/updating this repo (or use GitHub's Download ZIP) |
 | Caddy | https://caddyserver.com/docs/install | Optional: HTTPS reverse proxy for friends outside your network |
 | Tailscale | https://tailscale.com/download | Optional: private access for friends without port-forwarding |
+| cloudflared | https://github.com/cloudflare/cloudflared/releases/latest | Optional: Cloudflare Tunnel, so friends outside your network can join over HTTPS |
 
 Listeners need nothing installed — just a modern web browser.
 
@@ -190,6 +192,63 @@ Notes:
   on this location. Caddy and Traefik work out of the box.
 - Only share the party URL with people you trust to log in — anyone who can
   reach it can attempt Audiobookshelf logins through it.
+
+## Friends outside your network with Cloudflare Tunnel
+
+[Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/)
+gives the party page a public HTTPS address without opening any ports on
+your router, and your home IP stays hidden. Only the party port (8080) is
+exposed — Audiobookshelf's own port (13378) stays closed, because the party
+server talks to Audiobookshelf locally for everyone. Each friend still
+needs an Audiobookshelf account you create (Settings → Users).
+
+### Quick Tunnel (no account or domain needed)
+
+1. Download **cloudflared** for Windows (the `.exe` or `.msi`) from
+   https://github.com/cloudflare/cloudflared/releases/latest
+   and install it (or just keep the `.exe` somewhere handy, e.g. Downloads).
+2. Start Audiobookshelf and the listening party as usual, and check
+   http://localhost:8080 loads.
+3. Open a command prompt in the folder containing `cloudflared.exe`
+   (Shift + right-click in the folder → "Open in Terminal" / "Open
+   PowerShell window here"), then run:
+
+   ```bat
+   cloudflared tunnel --url http://localhost:8080
+   ```
+
+   If you installed the `.msi`, `cloudflared` should work from any command
+   prompt.
+4. After a few seconds it prints a public address like
+   `https://random-words-here.trycloudflare.com`. **Leave that window open**
+   while you host.
+5. Create your party at http://localhost:8080, then send friends the
+   `trycloudflare.com` address plus the room code (or open the party page
+   via the tunnel address yourself and copy the invite link from there, so
+   the link already contains the right address). Friends open it, sign in
+   with their own Audiobookshelf account, and join with the code.
+
+Notes:
+
+- The Quick Tunnel address is **different every time** you run the command,
+  so send friends the fresh link each session.
+- The tunnel **dies when you close the cloudflared window** (or shut the
+  PC down) — that's your off switch.
+- Quick Tunnels don't support Server-Sent Events, so sync automatically
+  falls back to polling once a second (the party page shows "polling sync"
+  instead of "live sync"). Play/pause/seek still stay in sync; changes may
+  just take up to a second to reach everyone.
+- Anyone with the link can reach the login page, so only share it with the
+  friends you're inviting, and close the tunnel when the party's over.
+
+### Permanent address (named tunnel)
+
+If you have your own domain on Cloudflare, a **named tunnel** gives you a
+fixed address like `party.yourdomain.com` that doesn't change between
+sessions, and sync uses live Server-Sent Events through it. Setup is a
+one-time `cloudflared tunnel login` / `create` / DNS route — see
+Cloudflare's guide:
+https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/
 
 ## How a party works
 
