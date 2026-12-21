@@ -207,11 +207,17 @@ needs an Audiobookshelf account you create (Settings → Users).
 1. Download **cloudflared** for Windows (the `.exe` or `.msi`) from
    https://github.com/cloudflare/cloudflared/releases/latest
    and install it (or just keep the `.exe` somewhere handy, e.g. Downloads).
-2. Start Audiobookshelf and the listening party as usual, and check
-   http://localhost:8080 loads.
-3. Open a command prompt in the folder containing `cloudflared.exe`
-   (Shift + right-click in the folder → "Open in Terminal" / "Open
-   PowerShell window here"), then run:
+2. Start Audiobookshelf as usual.
+3. **Easiest (Windows):** put `cloudflared-windows-amd64.exe` in the same
+   folder as the party app and double-click **Start Party + Tunnel.bat**.
+   It starts the party server in its own window, then the tunnel in the
+   main window where your `trycloudflare.com` address appears. Leave both
+   windows open while you host. (If cloudflared isn't found, the .bat
+   prints the download link and stops.)
+4. **Or manually:** start the listening party, check http://localhost:8080
+   loads, open a command prompt in the folder containing `cloudflared.exe`
+   (on Windows 10, click the File Explorer address bar, type `cmd`, press
+   Enter), then run:
 
    ```bat
    cloudflared tunnel --url http://localhost:8080
@@ -219,10 +225,10 @@ needs an Audiobookshelf account you create (Settings → Users).
 
    If you installed the `.msi`, `cloudflared` should work from any command
    prompt.
-4. After a few seconds it prints a public address like
+5. After a few seconds it prints a public address like
    `https://random-words-here.trycloudflare.com`. **Leave that window open**
    while you host.
-5. Create your party at http://localhost:8080, then send friends the
+6. Create your party at http://localhost:8080, then send friends the
    `trycloudflare.com` address plus the room code (or open the party page
    via the tunnel address yourself and copy the invite link from there, so
    the link already contains the right address). Friends open it, sign in
