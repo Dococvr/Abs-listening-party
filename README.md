@@ -38,7 +38,111 @@ only, so there is nothing to `npm install`. Everything you might need:
 
 Listeners need nothing installed — just a modern web browser.
 
-## Run with Node
+## Setup from scratch (Windows, Audiobookshelf .exe already installed)
+
+This assumes you have Audiobookshelf installed and running on a Windows PC
+(you can open it in a browser at `http://localhost:13378` and see your
+library), and nothing else. No Docker, no Git, no coding.
+
+### 1. Install Node.js
+
+1. Go to https://nodejs.org/en/download
+2. Download the **Windows Installer (.msi)** for the **LTS** version
+3. Run it and click **Next** through every screen (defaults are fine —
+   leave "Add to PATH" ticked if you see it), then **Install** and **Finish**
+
+That's the only software you need to install. The listening party has no
+other dependencies.
+
+### 2. Download the listening party
+
+1. Go to https://github.com/Dococvr/Abs-listening-party
+2. Click the green **Code** button → **Download ZIP**
+3. Open your Downloads folder, right-click the ZIP → **Extract All** →
+   **Extract**. You should get a folder containing `server.js`,
+   `Start Listening Party.bat`, and a `public` folder
+
+### 3. Make sure Audiobookshelf is running
+
+Open http://localhost:13378 in your browser. If your library loads,
+Audiobookshelf is running — leave it running whenever you host a party.
+If it doesn't load, start Audiobookshelf first, then come back here.
+
+### 4. Start the listening party
+
+1. In the extracted folder, double-click **Start Listening Party.bat**
+2. A black window opens saying it's listening on port 8080 — **leave this
+   window open** while you host (closing it stops the party)
+3. If Windows Firewall asks, click **Allow access** (tick **Private
+   networks** at minimum) so other devices in your house can connect
+4. Open http://localhost:8080 in your browser
+
+### 5. Create accounts for your listeners
+
+Everyone listens through **their own** Audiobookshelf account, so each
+listener needs one:
+
+1. In Audiobookshelf, go to **Settings → Users → Add User**
+2. Give them a username and password, and make sure their account can
+   access the library containing the book you'll play
+3. Send each person their username and password
+
+### 6. Host your first party
+
+1. At http://localhost:8080, sign in with **your** Audiobookshelf
+   username and password (the server address is already filled in as
+   `http://localhost:13378`)
+2. Click **Create party** — you get a 6-character room code and an invite link
+3. Search your library, pick the book
+4. Share the invite link/code with your listeners (see step 7 for which
+   address to give them)
+5. Everyone taps **Join & listen**, then anyone can press play/pause and
+   you'll all stay in sync. As host, you control seeking and speed
+
+### 7. How listeners connect
+
+**Same house (same Wi-Fi/network):** listeners use your PC's local address
+instead of `localhost`:
+
+1. On your PC, press **Windows key + R**, type `cmd`, press Enter
+2. Type `ipconfig` and press Enter
+3. Find **IPv4 Address** — something like `192.168.0.25`
+4. Listeners open `http://192.168.0.25:8080` (your number will differ)
+   and enter the room code
+
+**Outside your house:** the party page needs a way in. Two options:
+
+- **Tailscale (recommended, free):** install
+  [Tailscale](https://tailscale.com/download) on your PC and each
+  listener's device, sign in to the same tailnet, and listeners use your
+  PC's Tailscale address (shown in the Tailscale app, e.g.
+  `http://100.x.x.x:8080`). No router settings to change, and nothing is
+  exposed to the public internet.
+- **Port forwarding:** in your router settings, forward port **8080** to
+  your PC's local IP, then listeners use
+  `http://<your-public-IP>:8080`. Only do this if you understand the
+  risk — anyone on the internet can then reach the login page. Never
+  forward Audiobookshelf's own port (13378); only the party port (8080)
+  needs to be reachable, because the party server talks to Audiobookshelf
+  locally for everyone.
+
+### Troubleshooting
+
+- **"node is not recognised"** when starting: Node.js isn't installed, or
+  the PC needs a restart after installing it. Redo step 1.
+- **Login fails at localhost:8080:** check Audiobookshelf itself loads at
+  http://localhost:13378 and that you're using an Audiobookshelf username
+  and password (not your Windows or GitHub login).
+- **Listeners in the house can't connect:** check the black party window
+  is still open, you clicked **Allow access** on the firewall prompt, and
+  they're using your PC's IPv4 address from `ipconfig`, not `localhost`.
+- **A listener can't see the book:** their Audiobookshelf account doesn't
+  have access to that library — check Settings → Users in Audiobookshelf.
+- **Port 8080 already in use:** something else is using it. Edit
+  `Start Listening Party.bat`, change `set PORT=8080` to e.g. `8090`, and
+  use that port in the address instead.
+
+## Run with Node (manual / macOS / Linux)
 
 ```bash
 cd audiobookshelf-listening-party
