@@ -11,11 +11,32 @@ Server-Sent Events + POST, so it works behind most reverse proxies.
 
 ## Requirements
 
-- Node.js 18+ (or Docker)
-- An Audiobookshelf server reachable **from the party server** (it proxies
-  all Audiobookshelf traffic, so listeners only need to reach the party server)
+- [Node.js](https://nodejs.org/en/download) 18+ (or [Docker](https://docs.docker.com/get-docker/))
+- An [Audiobookshelf](https://www.audiobookshelf.org/) server reachable
+  **from the party server** (it proxies all Audiobookshelf traffic, so
+  listeners only need to reach the party server)
 - Each listener needs an Audiobookshelf account on that server with access to
   the book being played (create users in Audiobookshelf → Settings → Users)
+
+## Dependencies & links
+
+The app itself has **zero npm dependencies** — it runs on Node.js built-ins
+only, so there is nothing to `npm install`. Everything you might need:
+
+| What | Link | Needed for |
+|------|------|------------|
+| Node.js (LTS) | https://nodejs.org/en/download | Running the party server directly (Windows/macOS/Linux installers) |
+| Audiobookshelf | https://www.audiobookshelf.org/ | The audiobook server this connects to |
+| Audiobookshelf install guide | https://www.audiobookshelf.org/guides/docker-install | Setting up Audiobookshelf with Docker |
+| Audiobookshelf API docs | https://api.audiobookshelf.org/ | Reference for the API this app uses |
+| Docker Desktop | https://www.docker.com/products/docker-desktop/ | Optional: running the party server in Docker on Windows/macOS |
+| Docker Engine (Linux) | https://docs.docker.com/engine/install/ | Optional: running the party server in Docker on Linux |
+| Docker Compose | https://docs.docker.com/compose/install/ | Optional: `docker compose up` (bundled with Docker Desktop) |
+| Git | https://git-scm.com/downloads | Optional: cloning/updating this repo (or use GitHub's Download ZIP) |
+| Caddy | https://caddyserver.com/docs/install | Optional: HTTPS reverse proxy for friends outside your network |
+| Tailscale | https://tailscale.com/download | Optional: private access for friends without port-forwarding |
+
+Listeners need nothing installed — just a modern web browser.
 
 ## Run with Node
 
