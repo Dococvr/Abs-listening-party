@@ -288,7 +288,17 @@ function normalizeBook(item) {
   // Compute start offsets if ABS didn't give usable ones
   let acc = 0;
   for (const t of tracks) { if (!t.startOffset && acc) t.startOffset = acc; acc = t.startOffset + t.duration; }
-  const duration = Number(media.duration) || acc || 0;
+  // Anchor the timeline to the audio itself: position 0 is the start of
+  // the first track and the book's duration is the end of the last track.
+  // ABS's media.duration can disagree with the sum of its tracks, which
+  // left the progress bar unable to reach 0 or 100%.
+  const base = tracks.length ? tracks[0].startOffset : 0;
+  if (base) for (const t of tracks) t.startOffset = Math.max(0, t.startOffset - base);
+  const trackEnd = tracks.length
+    ? Math.max(...tracks.map(t => t.startOffset + t.duration))
+    : 0;
+  const duration = trackEnd || Number(media.duration) || 0;
+  const clampTime = v => Math.min(duration || v, Math.max(0, v - base));
   return {
     itemId: item.id,
     title: meta.title || 'Untitled',
@@ -296,7 +306,12 @@ function normalizeBook(item) {
     narrator: meta.narratorName || '',
     duration,
     tracks,
-    chapters: (media.chapters || []).map(c => ({ id: c.id, start: Number(c.start) || 0, end: Number(c.end) || 0, title: c.title || '' })),
+    chapters: (media.chapters || []).map(c => ({
+      id: c.id,
+      start: clampTime(Number(c.start) || 0),
+      end: clampTime(Number(c.end) || 0),
+      title: c.title || '',
+    })),
   };
 }
 

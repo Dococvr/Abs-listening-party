@@ -3,8 +3,9 @@
 A small web app for listening to an Audiobookshelf audiobook together, in sync.
 Everyone streams the book from **their own** Audiobookshelf account; the party
 server keeps everyone's play/pause/seek/speed aligned (drift-corrected to
-within about a second). Anyone can play/pause; the host picks the book and
-controls seeking and speed.
+within about a second). Anyone can play/pause and set their own volume (volume is personal, never
+synced); the host picks the book and controls seeking and speed. The
+progress bar runs from exactly 0% to exactly 100% of the book.
 
 No external dependencies — just Node.js built-ins. Realtime sync uses
 Server-Sent Events + POST, with an automatic polling fallback for proxies
@@ -101,7 +102,7 @@ listener needs one:
 3. Search your library, pick the book
 4. Share the invite link/code with your listeners (see step 7 for which
    address to give them)
-5. Everyone taps **Join & listen**, then anyone can press play/pause and
+5. Everyone taps **Join & listen**, then anyone can press play/pause, set their own volume, and
    you'll all stay in sync. As host, you control seeking and speed
 
 ### 7. How listeners connect
@@ -321,6 +322,8 @@ https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/
    **Join & listen** (browsers require a tap before audio can play), then
    anyone can press play/pause and everyone stays in sync.
 5. Host can seek (bar, ±30s, chapter list) and change speed for everyone.
+   Volume is per-listener: each person sets their own with the volume
+   slider, and it's remembered on their device.
    If the host leaves, the next listener becomes host.
 6. Each listener's Audiobookshelf progress is saved to their own account
    every 30 seconds and on pause.
