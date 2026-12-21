@@ -157,7 +157,7 @@ Optional environment variables:
 | Variable  | Default | Meaning                                            |
 |-----------|---------|----------------------------------------------------|
 | `PORT`    | `8080`  | Port to listen on                                  |
-| `ABS_URL` | *(none)*| Default Audiobookshelf URL pre-filled in the login form, e.g. `https://audiobooks.example.com` |
+| `ABS_URL` | *(none)*| **Locks** the party to this Audiobookshelf (e.g. `http://localhost:13378`): the URL field disappears, visitors can't point the server at another address, and the address is never shown to them. Always set this when sharing the party beyond your own network. Without it, each visitor types their own server URL. |
 
 ```bash
 ABS_URL=https://audiobooks.example.com PORT=8080 node server.js
@@ -171,7 +171,7 @@ docker compose up -d --build
 # open http://<host>:8080
 ```
 
-Edit `ABS_URL` in `docker-compose.yml` to pre-fill your Audiobookshelf URL.
+Edit `ABS_URL` in `docker-compose.yml` to lock the party to your Audiobookshelf.
 Running it on the same Docker host/network as Audiobookshelf works well —
 `ABS_URL` can then be an internal address (e.g. `http://audiobookshelf:13378`)
 since only the party server talks to Audiobookshelf.

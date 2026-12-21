@@ -44,8 +44,10 @@
   <section id="loginCard" class="card">
     <h2>Sign in to Audiobookshelf</h2>
     <p class="muted">Use your own Audiobookshelf account. Your password goes to the party server only to log in to Audiobookshelf; it isn't stored.</p>
-    <label>Audiobookshelf server URL</label>
-    <input id="absUrl" placeholder="https://audiobooks.example.com" autocomplete="url">
+    <div id="absUrlWrap">
+      <label>Audiobookshelf server URL</label>
+      <input id="absUrl" placeholder="https://audiobooks.example.com" autocomplete="url">
+    </div>
     <label>Username</label>
     <input id="username" autocomplete="username">
     <label>Password</label>
@@ -401,12 +403,13 @@ $('logoutBtn').onclick = async () => { await api('POST', '/api/logout').catch(()
 function showRoomCard() {
   $('loginCard').classList.add('hidden');
   $('roomCard').classList.remove('hidden');
-  $('whoami').textContent = 'Signed in as ' + me.username + ' · ' + me.absUrl;
+  $('whoami').textContent = 'Signed in as ' + me.username + (me.absUrl ? ' · ' + me.absUrl : '');
   if (!$('displayName').value) $('displayName').value = me.username;
 }
 (async () => {
   const cfg = await api('GET', '/api/config').catch(() => ({}));
-  if (cfg.defaultAbsUrl) $('absUrl').value = cfg.defaultAbsUrl;
+  if (cfg.locked) $('absUrlWrap').classList.add('hidden');
+  else if (cfg.defaultAbsUrl) $('absUrl').value = cfg.defaultAbsUrl;
   const params = new URLSearchParams(location.search);
   if (params.get('room')) $('joinCode').value = params.get('room').toUpperCase();
   try { me = await api('GET', '/api/me'); showRoomCard(); } catch(e) {}

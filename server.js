@@ -18,6 +18,24 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 
 const sessions = new Map(); // sid -> { absUrl, token, username, createdAt }
 const rooms = new Map();    // code -> room
+const loginFails = new Map(); // ip -> { count, firstAt } — brute-force brake
+const LOGIN_MAX_FAILS = 10;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+function clientIp(req) {
+  // Behind a Cloudflare Tunnel the real visitor IP arrives in these headers.
+  return String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
+}
+function loginBlocked(ip) {
+  const f = loginFails.get(ip);
+  if (!f) return false;
+  if (Date.now() - f.firstAt > LOGIN_WINDOW_MS) { loginFails.delete(ip); return false; }
+  return f.count >= LOGIN_MAX_FAILS;
+}
+function noteLoginFail(ip) {
+  const f = loginFails.get(ip);
+  if (!f || Date.now() - f.firstAt > LOGIN_WINDOW_MS) loginFails.set(ip, { count: 1, firstAt: Date.now() });
+  else f.count++;
+}
 
 const rand = (n) => crypto.randomBytes(n).toString('hex');
 function roomCode() {
@@ -214,22 +232,29 @@ const server = http.createServer(async (req, res) => {
       });
       return;
     }
-    if (p === '/api/config') return sendJson(res, 200, { defaultAbsUrl: DEFAULT_ABS_URL });
+    // When ABS_URL is set by the host, the server is locked to that one
+    // Audiobookshelf: visitors never see it and cannot point the party
+    // server at some other address (which would let anyone with the link
+    // probe the host's home network through this server).
+    if (p === '/api/config') return sendJson(res, 200, DEFAULT_ABS_URL ? { locked: true } : { defaultAbsUrl: '' });
 
     if (p === '/api/login' && req.method === 'POST') {
+      const ip = clientIp(req);
+      if (loginBlocked(ip)) return sendJson(res, 429, { error: 'too many failed sign-ins — wait 15 minutes and try again' });
       const { absUrl, username, password } = await readBody(req);
-      const base = String(absUrl || DEFAULT_ABS_URL || '').trim().replace(/\/+$/, '');
-      if (!base || !username || !password) return sendJson(res, 400, { error: 'server URL, username and password required' });
+      const base = DEFAULT_ABS_URL || String(absUrl || '').trim().replace(/\/+$/, '');
+      if (!base || !username || !password) return sendJson(res, 400, { error: DEFAULT_ABS_URL ? 'username and password required' : 'server URL, username and password required' });
       if (!/^https?:\/\//i.test(base)) return sendJson(res, 400, { error: 'server URL must start with http:// or https://' });
       let r;
       try { r = await absRequest({ absUrl: base, token: null }, 'POST', '/login', { username, password }); }
       catch { return sendJson(res, 502, { error: 'could not reach that Audiobookshelf server' }); }
       const token = r.json && r.json.user && r.json.user.token;
-      if (r.status !== 200 || !token) return sendJson(res, 401, { error: 'login failed — check URL, username and password' });
+      if (r.status !== 200 || !token) { noteLoginFail(ip); return sendJson(res, 401, { error: 'login failed — check your username and password' }); }
+      loginFails.delete(ip);
       const sid = rand(24);
       sessions.set(sid, { absUrl: base, token, username: (r.json.user && r.json.user.username) || username, createdAt: Date.now() });
       const secure = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
-      return sendJson(res, 200, { username: sessions.get(sid).username, absUrl: base },
+      return sendJson(res, 200, { username: sessions.get(sid).username, ...(DEFAULT_ABS_URL ? {} : { absUrl: base }) },
         { 'Set-Cookie': `lp_session=${sid}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${7 * 24 * 3600}${secure}` });
     }
     if (p === '/api/logout' && req.method === 'POST') {
@@ -239,7 +264,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/me') {
       const s = getSession(req);
-      return s ? sendJson(res, 200, { username: s.username, absUrl: s.absUrl }) : sendJson(res, 401, { error: 'not logged in' });
+      return s ? sendJson(res, 200, { username: s.username, ...(DEFAULT_ABS_URL ? {} : { absUrl: s.absUrl }) }) : sendJson(res, 401, { error: 'not logged in' });
     }
 
     // Everything below needs a session
