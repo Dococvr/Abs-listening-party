@@ -176,6 +176,46 @@ Running it on the same Docker host/network as Audiobookshelf works well —
 `ABS_URL` can then be an internal address (e.g. `http://audiobookshelf:13378`)
 since only the party server talks to Audiobookshelf.
 
+## Run on a remote server (VPS / cloud)
+
+Yes — it's a plain Node.js app with no dependencies, so it runs anywhere
+Node 18+ or Docker runs: a VPS (Hetzner, DigitalOcean, Linode…), a home
+server, a NAS, a Raspberry Pi. It can't run on static hosting like GitHub
+Pages, because it needs a live server process to proxy Audiobookshelf and
+hold the sync state.
+
+The one requirement: **the party server must be able to reach
+Audiobookshelf**, because it proxies all traffic and streams audio through
+itself. So either:
+
+- **Same server (recommended):** run Audiobookshelf and the party app on
+  the same VPS, e.g. both in Docker. Set
+  `ABS_URL=http://audiobookshelf:13378` (internal Docker address) — then
+  Audiobookshelf itself never needs to be exposed publicly at all, only
+  the party page does.
+- **Different servers:** set `ABS_URL=https://audiobooks.example.com`
+  pointing at your Audiobookshelf's public HTTPS address. Works fine, but
+  every listener's audio streams through the party server, so mind its
+  bandwidth.
+
+Example on a Linux VPS with Docker:
+
+```bash
+git clone https://github.com/Dococvr/Abs-listening-party.git
+cd Abs-listening-party
+# edit docker-compose.yml: set ABS_URL to your Audiobookshelf address
+docker compose up -d --build
+```
+
+Then put it behind an HTTPS reverse proxy (Caddy is the easiest — automatic
+certificates) or a Cloudflare named tunnel, and point your domain at it,
+e.g. `party.example.com`. Always set `ABS_URL` on a public server so
+visitors can't point the party at a different address, and note the
+built-in sign-in rate limit (10 failed attempts → 15-minute block per IP).
+
+Rooms and sessions live in memory, so restarting the container ends any
+party in progress — fine for planned sessions.
+
 ## Hosting for friends outside your network
 
 Put it behind an HTTPS reverse proxy (Caddy, Nginx, Traefik…) the same way
