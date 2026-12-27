@@ -414,6 +414,7 @@ const server = http.createServer(async (req, res) => {
         // in the JSON body instead of only as a cookie.
         r = await rawAbsRequest({ absUrl: base, token: null }, 'POST', '/login', { username, password }, { 'x-return-tokens': 'true' });
       } catch { return sendJson(res, 502, { error: 'could not reach that Audiobookshelf server' }); }
+      console.log('ABS login attempt for', username, '->', base, 'status', r.status);
       if (r.status === 401 || r.status === 403) { noteLoginFail(ip); return sendJson(res, 401, { error: 'login failed — check your username and password' }); }
       const tokens = extractTokens(r.json);
       if (r.status !== 200 || !tokens.accessToken) {
@@ -535,8 +536,15 @@ const server = http.createServer(async (req, res) => {
       const room = rooms.get(m[1].toUpperCase());
       if (!room) return sendJson(res, 404, { error: 'room not found — check the code' });
       const { name } = await readBody(req);
+      for (const [oldId, old] of room.participants) {
+        if (old.sessionId === session.sid) {
+          room.participants.delete(oldId);
+          if (room.hostId === oldId) room.hostId = null;
+        }
+      }
       const pid = rand(8);
       room.participants.set(pid, { id: pid, name: String(name || session.username).slice(0, 40), sessionId: session.sid, status: 'ready', online: true });
+      if (!room.hostId) room.hostId = pid;
       room.lastActivity = Date.now();
       broadcast(room);
       return sendJson(res, 200, { code: room.code, pid, room: roomSnapshot(room) });
@@ -546,7 +554,7 @@ const server = http.createServer(async (req, res) => {
     if (m && req.method === 'GET') {
       const ctx = requireParticipant(req, res, m[1], url.searchParams.get('pid'));
       if (!ctx) return;
-      ctx.participant.online = true;
+      ctx.participant.online = true; ctx.participant.offlineSince = null;
       return sendJson(res, 200, roomSnapshot(ctx.room));
     }
     m = p.match(/^\/api\/rooms\/([^/]+)\/events$/);
@@ -556,7 +564,7 @@ const server = http.createServer(async (req, res) => {
       const { room, participant } = ctx;
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
       res.write('event: state\ndata: ' + JSON.stringify(roomSnapshot(room)) + '\n\n');
-      participant.online = true;
+      participant.online = true; participant.offlineSince = null;
       room.sseClients.add(res);
       broadcast(room);
       const ping = setInterval(() => { try { res.write(': ping\n\n'); } catch { /* gone */ } }, 25000);
@@ -564,6 +572,7 @@ const server = http.createServer(async (req, res) => {
         clearInterval(ping);
         room.sseClients.delete(res);
         participant.online = false;
+        participant.offlineSince = Date.now();
         room.lastActivity = Date.now();
         broadcast(room);
       });
@@ -602,7 +611,14 @@ const server = http.createServer(async (req, res) => {
           if (r.status !== 200 || !r.json) return sendJson(res, 502, { error: 'could not load that book from Audiobookshelf' });
           const book = normalizeBook(r.json);
           if (!book.tracks.length) return sendJson(res, 400, { error: 'that item has no audio tracks' });
-          setState(room, { book, position: clamp(body.position || 0), playing: false });
+          let startAt = body.position;
+          if (startAt == null) {
+            try {
+              const pr = await absRequest(ctx.session, 'GET', `/api/me/progress/${encodeURIComponent(body.itemId)}`);
+              if (pr.status === 200 && pr.json && pr.json.currentTime != null) startAt = pr.json.currentTime;
+            } catch { /* no saved progress */ }
+          }
+          setState(room, { book, position: clamp(startAt || 0), playing: false });
           break;
         }
         case 'status':
@@ -635,4 +651,18 @@ const server = http.createServer(async (req, res) => {
     else res.end();
   }
 });
+setInterval(() => {
+  const now = Date.now();
+  for (const room of rooms.values()) {
+    let changed = false;
+    for (const [id, part] of room.participants) {
+      if (!part.online && part.offlineSince && now - part.offlineSince > 60000) {
+        room.participants.delete(id); changed = true;
+        if (room.hostId === id) room.hostId = room.participants.size ? [...room.participants.values()][0].id : null;
+      }
+    }
+    if (room.participants.size === 0) rooms.delete(room.code);
+    else if (changed) broadcast(room);
+  }
+}, 15000);
 server.listen(PORT, () => console.log(`Audiobookshelf Listening Party on http://localhost:${PORT}` + (DEFAULT_ABS_URL ? ` (default ABS: ${DEFAULT_ABS_URL})` : '')));

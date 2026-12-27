@@ -355,6 +355,7 @@ function applyState() {
   $('backBtn').disabled = $('fwdBtn').disabled = !isHost();
 
   if (!b) { $('bookTitle').textContent = 'No book picked yet'; return; }
+  try { localStorage.setItem('party-last-book', JSON.stringify({ itemId: b.itemId, title: b.title })); } catch(e) {}
   if ($('bookTitle').dataset.itemId !== b.itemId) {
     $('bookTitle').dataset.itemId = b.itemId;
     $('bookTitle').textContent = b.title;
@@ -539,6 +540,9 @@ $('copyBtn').onclick = async () => {
   catch(e) { prompt('Invite link:', link); }
   setTimeout(() => $('copyBtn').textContent = 'Copy invite link', 2000);
 };
+window.addEventListener('beforeunload', () => {
+  if (room && pid) navigator.sendBeacon('/api/rooms/' + room.code + '/leave', new Blob([JSON.stringify({ pid })], { type: 'application/json' }));
+});
 $('leaveBtn').onclick = async () => {
   saveProgress();
   try { await api('POST', '/api/rooms/' + room.code + '/leave', { pid }); } catch(e) {}
@@ -633,7 +637,13 @@ function enterRoom(data) {
 }
 $('createBtn').onclick = async () => {
   $('roomErr').textContent = '';
-  try { enterRoom(await api('POST', '/api/rooms', { name: $('displayName').value.trim() })); }
+  try {
+    enterRoom(await api('POST', '/api/rooms', { name: $('displayName').value.trim() }));
+    try {
+      const last = JSON.parse(localStorage.getItem('party-last-book') || 'null');
+      if (last && last.itemId && !room.state.book) control({ action:'setBook', itemId: last.itemId });
+    } catch(e) {}
+  }
   catch (e) { $('roomErr').textContent = e.message; }
 };
 $('joinBtn').onclick = async () => {
