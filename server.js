@@ -399,6 +399,15 @@ const server = http.createServer(async (req, res) => {
     // Audiobookshelf: visitors never see it and cannot point the party
     // server at some other address (which would let anyone with the link
     // probe the host's home network through this server).
+    const STATIC = {'/manifest.webmanifest':'application/manifest+json','/icon-192.png':'image/png','/icon-512.png':'image/png','/apple-touch-icon.png':'image/png','/icon.svg':'image/svg+xml'};
+    if (STATIC[p]) {
+      fs.readFile(path.join(PUBLIC_DIR, p.slice(1)), (err, data) => {
+        if (err) { res.writeHead(404); return res.end(); }
+        res.writeHead(200, {'Content-Type': STATIC[p], 'Cache-Control':'public, max-age=86400'});
+        res.end(data);
+      });
+      return;
+    }
     if (p === '/api/config') return sendJson(res, 200, DEFAULT_ABS_URL ? { locked: true } : { defaultAbsUrl: '' });
 
     if (p === '/api/login' && req.method === 'POST') {

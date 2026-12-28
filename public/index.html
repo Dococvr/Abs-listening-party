@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Listening Party</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Party">
+<meta name="theme-color" content="#3b2a1c">
+
 <style>
   /* ---------- Skins: same layout, different variables ---------- */
   :root, :root[data-skin="cosy"]{
@@ -661,6 +667,7 @@ $('loginBtn').onclick = async () => {
     showRoomCard();
   } catch (e) { $('loginErr').textContent = e.message; }
 };
+
 $('logoutBtn').onclick = async () => { await api('POST', '/api/logout').catch(()=>{}); location.reload(); };
 function showRoomCard() {
   $('loginCard').classList.add('hidden');
