@@ -15,7 +15,7 @@
   :root, :root[data-skin="cosy"]{
     --bg:#f3e9d7; --bg2:#eadfc8; --card:#fffaf0; --card2:#f7ecd9; --inset:#efe2cb;
     --text:#3b2a1c; --muted:#7a6552; --accent:#b45f2d; --accent2:#d98e4a; --on-accent:#fff7ea;
-    --sage:#6f8262; --ok:#5d7d4f; --bad:#b03a2e; --border:#e0cdb0;
+    --sage:#6f8262; --gap:#6f8262; --ok:#5d7d4f; --bad:#b03a2e; --border:#e0cdb0;
     --radius:20px; --radius-sm:13px; --shadow:0 10px 30px rgba(90,58,28,.16),0 2px 6px rgba(90,58,28,.10);
     --font:Georgia,'Iowan Old Style','Times New Roman',serif;
     --font-body:Georgia,'Iowan Old Style','Times New Roman',serif;
@@ -24,7 +24,7 @@
   :root[data-skin="sleek"]{
     --bg:#0c0c0e; --bg2:#121216; --card:#18181d; --card2:#212129; --inset:#26262f;
     --text:#f4f4f6; --muted:#a7a7b3; --accent:#1ed760; --accent2:#1ed760; --on-accent:#06130a;
-    --sage:#1ed760; --ok:#1ed760; --bad:#f15e6c; --border:#2c2c35;
+    --sage:#1ed760; --gap:#b388ff; --ok:#1ed760; --bad:#f15e6c; --border:#2c2c35;
     --radius:16px; --radius-sm:10px; --shadow:0 12px 34px rgba(0,0,0,.55);
     --font:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
     --font-body:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
@@ -33,12 +33,41 @@
   :root[data-skin="minimal"]{
     --bg:#fbfbf9; --bg2:#f4f4f1; --card:#ffffff; --card2:#f6f6f3; --inset:#efefeb;
     --text:#1d1d1b; --muted:#6d6d68; --accent:#1d1d1b; --accent2:#44443f; --on-accent:#ffffff;
-    --sage:#7a8a74; --ok:#4c7a45; --bad:#b03a2e; --border:#e3e3dd;
+    --sage:#7a8a74; --gap:#4a6fa5; --ok:#4c7a45; --bad:#b03a2e; --border:#e3e3dd;
     --radius:10px; --radius-sm:8px; --shadow:0 1px 3px rgba(0,0,0,.06);
     --font:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
     --font-body:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
     --btn-radius:8px; --cover-radius:6px; --texture:none;
   }
+  /* Dungeon: book-cover dungeon — gritty purple-black stone, neon green /
+     purple / orange loot glow, distressed chunky display lettering.
+     Headings use Kabel if it happens to be installed locally, otherwise a
+     heavy condensed system stack approximates it; no font files bundled. */
+  :root[data-skin="dungeon"]{
+    --bg:#12081f; --bg2:#1a0b2e; --card:#1e1233; --card2:#271845; --inset:#2e1c52;
+    --text:#f5efff; --muted:#b8a6d9; --accent:#39ff6a; --accent2:#ff8c1a; --on-accent:#07130a;
+    --sage:#ff8c1a; --gap:#ff3df2; --ok:#39ff6a; --bad:#ff4757; --border:#4a2d7a;
+    --radius:14px; --radius-sm:10px;
+    --shadow:0 0 0 1px rgba(57,255,106,.14),0 12px 34px rgba(0,0,0,.6),0 0 26px rgba(150,60,255,.28);
+    --font:Kabel,'Franklin Gothic Heavy','Arial Narrow Bold','Helvetica Neue Condensed Black','Arial Black',system-ui,sans-serif;
+    --font-body:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --btn-radius:12px; --cover-radius:10px;
+    --texture:repeating-linear-gradient(0deg,rgba(255,255,255,.016) 0 2px,transparent 2px 5px),radial-gradient(ellipse at 15% -10%,rgba(57,255,106,.18),transparent 55%),radial-gradient(ellipse at 90% 0%,rgba(255,61,242,.14),transparent 50%),radial-gradient(ellipse at 50% 115%,rgba(255,140,26,.13),transparent 55%);
+  }
+  /* Distressed cover lettering: hard offset shadow, faint magenta fringe,
+     neon glow, a whisper of tilt on the main title. */
+  :root[data-skin="dungeon"] h1{text-transform:uppercase;font-weight:900;letter-spacing:.01em;transform:rotate(-.6deg);transform-origin:left center;text-shadow:2px 2px 0 rgba(0,0,0,.85),-1px 0 0 rgba(255,61,242,.35),0 0 18px rgba(57,255,106,.45)}
+  :root[data-skin="dungeon"] h2{text-transform:uppercase;font-weight:900;letter-spacing:.02em;text-shadow:1px 1px 0 rgba(0,0,0,.8),0 0 12px rgba(150,60,255,.4)}
+  :root[data-skin="dungeon"] #bookTitle{font-family:var(--font);font-weight:900;text-shadow:1px 1px 0 rgba(0,0,0,.8),0 0 14px rgba(255,140,26,.35)}
+  :root[data-skin="dungeon"] .card{border-color:rgba(122,77,196,.65)}
+  :root[data-skin="dungeon"] button{text-transform:uppercase;letter-spacing:.03em;box-shadow:0 0 14px rgba(57,255,106,.35)}
+  :root[data-skin="dungeon"] button.secondary{box-shadow:none}
+  :root[data-skin="dungeon"] .modetoggle button,:root[data-skin="dungeon"] .cu-viewtoggle button{box-shadow:none}
+  :root[data-skin="dungeon"] .modetoggle button.active,:root[data-skin="dungeon"] .cu-viewtoggle button.active{box-shadow:0 0 14px rgba(57,255,106,.45)}
+  :root[data-skin="dungeon"] .code{text-shadow:0 0 16px rgba(57,255,106,.6)}
+  :root[data-skin="dungeon"] .checkpoint{box-shadow:inset 0 0 22px rgba(255,140,26,.14)}
+  :root[data-skin="dungeon"] #playBtn{box-shadow:0 0 26px rgba(57,255,106,.55)}
+  :root[data-skin="dungeon"] .avatar-choice,:root[data-skin="dungeon"] .swatch{box-shadow:none}
   *{box-sizing:border-box}
   body{margin:0;font-family:var(--font-body);background:var(--texture),linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;color:var(--text);min-height:100vh}
   .wrap{max-width:820px;margin:0 auto;padding:22px 16px 48px}
@@ -65,6 +94,7 @@
   .swatch[data-set-skin="cosy"]{background:linear-gradient(135deg,#f3e9d7 50%,#b45f2d 50%)}
   .swatch[data-set-skin="sleek"]{background:linear-gradient(135deg,#121216 50%,#1ed760 50%)}
   .swatch[data-set-skin="minimal"]{background:linear-gradient(135deg,#ffffff 50%,#1d1d1b 50%)}
+  .swatch[data-set-skin="dungeon"]{background:linear-gradient(135deg,#12081f 34%,#39ff6a 34% 67%,#ff8c1a 67%)}
   .swatch.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--accent)}
   /* room header */
   .roomhead{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
@@ -129,8 +159,123 @@
   .item .thumb img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}
   .item .thumb .initials{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font);font-size:2rem;font-weight:700;background:linear-gradient(150deg,var(--accent2),var(--accent));color:var(--on-accent)}
   .item .ititle{font-weight:700;font-size:.94rem;line-height:1.25;margin-top:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .item .iauthor{color:var(--muted);font-size:.84rem;margin-top:2px}
+  /* Series + number, prominent under the title so book order is obvious */
+  .item .iseries{color:var(--accent);font-weight:800;font-size:.9rem;line-height:1.3;margin-top:4px}
+  .item .iauthor{color:var(--muted);font-size:.84rem;margin-top:2px;line-height:1.35}
+  .bookseries{color:var(--accent);font-weight:800;font-size:1.05rem;margin:.1em 0 .3em}
   .empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:18px}
+  /* mode toggle + catch up */
+  .modetoggle{display:flex;gap:0;margin:18px 0 0;background:var(--inset);border:1px solid var(--border);border-radius:999px;padding:4px}
+  .modetoggle button{flex:1;background:transparent;color:var(--muted);box-shadow:none}
+  .modetoggle button.active{background:var(--accent);color:var(--on-accent)}
+  .checkpoint{border:2px dashed var(--accent2);border-radius:var(--radius-sm);padding:14px 16px;margin:14px 0;background:var(--card2)}
+  .checkpoint .big{font-family:var(--font);font-size:1.5rem;font-weight:700;color:var(--accent)}
+  #catchUpList{list-style:none;padding:0;margin:10px 0 0}
+  .cu-member{padding:12px 4px;border-bottom:1px solid var(--border)}
+  .cu-member:last-child{border-bottom:0}
+  .cu-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .cu-name{font-weight:700}.cu-pos{color:var(--muted);font-variant-numeric:tabular-nums}
+  .cu-bar{position:relative;height:10px;border-radius:999px;background:var(--inset);margin-top:8px}
+  .cu-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--accent2);z-index:2}
+  /* Gap to the furthest listener: a striped segment in a different
+     colour running from this listener's position to the leader's, so
+     whoever is at the back can see exactly how far behind they are. */
+  .cu-gap{position:absolute;top:0;bottom:0;border-radius:0 999px 999px 0;z-index:1;opacity:.85;background:repeating-linear-gradient(45deg,var(--gap) 0 6px,transparent 6px 12px),var(--gap)}
+  .cu-marker{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:var(--accent);z-index:3}
+  .cu-legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.86rem;margin:8px 0 2px}
+  .cu-legend .sw{display:inline-block;width:22px;height:10px;border-radius:999px;vertical-align:middle;margin-right:6px}
+  .cu-legend .sw-fill{background:var(--accent2)}
+  .cu-legend .sw-gap{opacity:.85;background:repeating-linear-gradient(45deg,var(--gap) 0 6px,transparent 6px 12px),var(--gap)}
+  .cu-gaplabel{margin-top:6px;font-size:.92rem;color:var(--gap);font-weight:700}
+  .cu-avatar{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--inset);border:1px solid var(--border);align-items:center;justify-content:center;font-size:1rem;vertical-align:-8px;margin-right:7px}
+  /* avatar picker (login + in-room) */
+  .avatar-picker{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 4px}
+  .avatar-choice{width:44px;height:44px;border-radius:50%;padding:0;font-size:1.3rem;background:var(--card2);color:var(--text);border:2px solid var(--border);display:flex;align-items:center;justify-content:center}
+  .avatar-choice.initial{font-size:.95rem;font-weight:700}
+  .avatar-choice.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--accent)}
+  .avatar.emoji{background:var(--inset);font-size:1.15rem}
+  .listener-marker .lm-avatar.emoji{background:var(--inset);font-size:.95rem}
+  .cu-dist{margin-top:6px;font-size:.92rem}
+  .cu-dist.done{color:var(--ok);font-weight:700}.cu-dist.past{color:var(--accent);font-weight:700}
+  .cu-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .cu-catchup-btn{padding:6px 14px;font-size:.86rem}
+  .cu-viewtoggle{display:flex;gap:0;margin:0 0 14px;background:var(--inset);border:1px solid var(--border);border-radius:999px;padding:4px}
+  .cu-viewtoggle button{flex:1;background:transparent;color:var(--muted);box-shadow:none;padding:8px 14px;font-size:.92rem}
+  .cu-viewtoggle button.active{background:var(--accent);color:var(--on-accent)}
+  /* listener markers above the seek bar */
+  .seekwrap{position:relative}
+  #listenerMarkers{position:relative;height:36px;margin:10px 11px 0}
+  .listener-marker{position:absolute;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1px;pointer-events:none;max-width:150px}
+  .listener-marker .lm-avatar{width:24px;height:24px;border-radius:50%;background:var(--sage);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.78rem;border:2px solid var(--card);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .listener-marker .lm-label{font-size:.7rem;color:var(--muted);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .listener-marker.checkpoint-marker .lm-avatar{background:var(--accent);font-size:.72rem}
+  .listener-marker.checkpoint-marker .lm-label{color:var(--accent)}
+  /* server listening dashboard */
+  .sl-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .sl-head h2{flex:1;margin:0}
+  .sl-toggle{display:flex;gap:0;background:var(--inset);border:1px solid var(--border);border-radius:999px;padding:4px}
+  .sl-toggle button{background:transparent;color:var(--muted);box-shadow:none;padding:7px 14px;font-size:.9rem}
+  .sl-toggle button.active{background:var(--accent);color:var(--on-accent)}
+  :root[data-skin="dungeon"] .sl-toggle button{box-shadow:none}
+  :root[data-skin="dungeon"] .sl-toggle button.active{box-shadow:0 0 14px rgba(57,255,106,.45)}
+  .sl-user{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card2);padding:14px 16px;margin:14px 0}
+  .sl-user-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .sl-username{font-weight:800;font-size:1.05rem}
+  .sl-book{display:flex;gap:16px;padding:14px 0;border-top:1px solid var(--border);margin-top:12px}
+  /* Covers are the main way to recognise a book at a glance, so they
+     get proper size here; clicking one starts the personal player. */
+  .sl-cover{position:relative;flex:0 0 auto;width:96px;height:96px;border-radius:var(--cover-radius);overflow:hidden;background:var(--inset);box-shadow:var(--shadow);cursor:pointer;border:0;padding:0}
+  .sl-cover img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}
+  .sl-cover .initials{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font);font-size:2.2rem;font-weight:700;background:linear-gradient(150deg,var(--accent2),var(--accent));color:var(--on-accent)}
+  .sl-cover .sl-playbadge{position:absolute;z-index:2;right:6px;bottom:6px;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:.95rem;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .sl-listen-btn{margin-top:10px;padding:8px 18px;font-size:.92rem}
+  .sl-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .sl-actions .sl-listen-btn{margin-top:0}
+  .sl-party-btn,.sl-catchup-btn{padding:8px 16px;font-size:.92rem}
+  /* main navigation: Party and Server listening are separate screens */
+  .mainnav{display:flex;gap:0;margin:18px 0 0;background:var(--inset);border:1px solid var(--border);border-radius:999px;padding:4px}
+  .mainnav button{flex:1;background:transparent;color:var(--muted);box-shadow:none}
+  .mainnav button.active{background:var(--accent);color:var(--on-accent)}
+  :root[data-skin="dungeon"] .mainnav button{box-shadow:none}
+  :root[data-skin="dungeon"] .mainnav button.active{box-shadow:0 0 14px rgba(57,255,106,.45)}
+  .sl-titlebtn{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:none}
+  :root[data-skin="dungeon"] .sl-titlebtn{box-shadow:none;text-transform:none;letter-spacing:normal}
+  .sl-book-main{flex:1;min-width:0}
+  .sl-title{font-weight:800;line-height:1.25}
+  .sl-series{color:var(--accent);font-weight:800;font-size:.9rem;margin-top:2px}
+  .sl-meta{color:var(--muted);font-size:.86rem;margin-top:2px;line-height:1.35}
+  .sl-bar{position:relative;height:10px;border-radius:999px;background:var(--inset);margin-top:8px}
+  .sl-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--accent2)}
+  .sl-progress{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.86rem;margin-top:5px;font-variant-numeric:tabular-nums}
+  .sl-progress .pct{color:var(--text);font-weight:800}
+  .sl-listener{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border);margin-top:8px}
+  .sl-listener .sl-book-main{min-width:140px}
+  @media(max-width:600px){ .sl-cover{width:76px;height:76px} }
+  /* your book clubs (persistent rooms) */
+  .club{display:flex;gap:14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card2);padding:14px;margin:12px 0}
+  .club-cover{position:relative;flex:0 0 auto;width:72px;height:72px;border-radius:var(--cover-radius);overflow:hidden;background:var(--inset);box-shadow:var(--shadow)}
+  .club-cover img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}
+  .club-cover .initials{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font);font-size:1.8rem;font-weight:700;background:linear-gradient(150deg,var(--accent2),var(--accent));color:var(--on-accent)}
+  .club-main{flex:1;min-width:0}
+  .club-name{font-weight:800;line-height:1.25}
+  .club-members{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .club-member{position:relative;width:30px;height:30px;border-radius:50%;background:var(--sage);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+  .club-member.away{opacity:.45;filter:grayscale(.6)}
+  .club-member .dot{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:var(--muted);border:2px solid var(--card2)}
+  .club-member .dot.on{background:#35c759}
+  .club-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .club-actions button{padding:8px 16px;font-size:.92rem}
+  /* personal (solo) player — separate from party rooms */
+  .solo-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .solo-head .pill{margin-left:auto}
+  .solo-coverwrap{position:relative;flex:0 0 auto;width:220px;height:220px}
+  #soloCover{position:relative;z-index:1;width:220px;height:220px;object-fit:cover;border-radius:var(--cover-radius);background:var(--inset);box-shadow:var(--shadow);display:block}
+  #soloTitle{font-size:1.7rem;line-height:1.2;margin:0 0 .25em}
+  #soloChapterNow{color:var(--accent);font-weight:700}
+  #soloSeek{width:100%;height:34px}
+  #soloPlayBtn{width:76px;height:76px;border-radius:50%;font-size:1.9rem;flex:0 0 auto;box-shadow:var(--shadow);padding:0}
+  #soloChapters{list-style:none;padding:0;margin:6px 0 0;max-height:300px;overflow:auto}
+  @media(max-width:600px){ .solo-coverwrap,#soloCover{width:200px;height:200px} }
   /* join overlay */
   #joinOverlay{position:fixed;inset:0;background:rgba(24,16,8,.72);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:10;padding:20px}
   #joinOverlay .card{max-width:440px;text-align:center;margin:0}
@@ -160,8 +305,14 @@
       <button type="button" class="swatch" data-set-skin="cosy" title="Cosy book-club" aria-label="Cosy book-club skin"></button>
       <button type="button" class="swatch" data-set-skin="sleek" title="Sleek dark player" aria-label="Sleek dark player skin"></button>
       <button type="button" class="swatch" data-set-skin="minimal" title="Clean minimal" aria-label="Clean minimal skin"></button>
+      <button type="button" class="swatch" data-set-skin="dungeon" title="Dungeon Crawler" aria-label="Dungeon Crawler skin"></button>
     </div>
   </header>
+
+  <nav id="mainNav" class="mainnav hidden" aria-label="Main">
+    <button type="button" id="navPartyBtn" class="active" aria-pressed="true">🎧 Party</button>
+    <button type="button" id="navServerBtn" aria-pressed="false">👥 Server listening</button>
+  </nav>
 
   <section id="loginCard" class="card">
     <h2>Pull up a chair 📚</h2>
@@ -174,15 +325,25 @@
     <input id="username" autocomplete="username">
     <label>Password</label>
     <input id="password" type="password" autocomplete="current-password">
+    <label>Pick your listening avatar</label>
+    <div class="avatar-picker" id="loginAvatarPicker" role="group" aria-label="Choose your avatar"></div>
+    <p class="muted">Shown beside your name so everyone can spot you. The letter option just uses your initial. You can change it in the room.</p>
     <p class="err" id="loginErr"></p>
     <button id="loginBtn">Sign in</button>
   </section>
 
   <section id="roomCard" class="card hidden">
+    <h2>📚 Your book clubs</h2>
+    <p class="muted">Book clubs stay open like a group chat — step out and jump back in whenever. Leaving removes you from a club; only the host can close one fully, for everyone.</p>
+    <div id="clubList"><p class="muted">Loading your book clubs…</p></div>
+    <div class="row"><button type="button" id="clubRefreshBtn" class="secondary">Refresh book clubs</button></div>
+    <div class="divider">or start a new one</div>
     <h2>Start or join a party</h2>
     <label>Your display name</label>
     <input id="displayName" placeholder="e.g. Andrew">
-    <div class="row" style="margin-top:16px"><button id="createBtn">Create party</button></div>
+    <label>Book club name <span class="muted">(optional — defaults to the book title)</span></label>
+    <input id="roomName" placeholder="e.g. Expeditionary Force Fridays">
+    <div class="row" style="margin-top:16px"><button id="createBtn">Create book club</button></div>
     <div class="divider">or join with a code</div>
     <div class="row">
       <input id="joinCode" placeholder="ABC123" style="text-transform:uppercase">
@@ -192,21 +353,94 @@
     <button id="logoutBtn" class="secondary">Sign out</button>
   </section>
 
+  <section id="serverCard" class="card hidden">
+    <div class="sl-head">
+      <h2>👥 Server listening</h2>
+    </div>
+    <div id="serverBody">
+      <p class="muted">Books people on this Audiobookshelf server are part-way through, most recently listened first. Finished books aren't shown. Tap a cover or <strong>▶ Listen</strong> to play a book in your own personal player, from your saved position. <strong>🎧 Listen as Party</strong> starts a party room with that book locked in, ready to invite people. <strong>📚 Catch Up</strong> starts a Catch Up room and locks that person's saved position as your checkpoint, so you can catch up to them.</p>
+      <p class="muted hidden" id="serverNote"></p>
+      <div class="row" style="align-items:center">
+        <div class="sl-toggle" role="group" aria-label="Group server listening">
+          <button type="button" id="slByUserBtn" class="active" aria-pressed="true">By person</button>
+          <button type="button" id="slByBookBtn" aria-pressed="false">By book</button>
+        </div>
+        <button type="button" id="serverRefreshBtn" class="secondary">Refresh</button>
+      </div>
+      <p class="err" id="serverErr"></p>
+      <div id="serverList"></div>
+      <p class="muted" id="serverUpdated"></p>
+    </div>
+  </section>
+
+  <section id="soloCard" class="card hidden" aria-label="Personal player">
+    <div class="solo-head">
+      <button type="button" id="soloBackBtn" class="secondary">← Back</button>
+      <span class="pill">🎧 Just you — not a party room</span>
+    </div>
+    <div class="bookhead">
+      <div class="solo-coverwrap">
+        <div class="coverfallback" id="soloCoverFallback">🎧</div>
+        <img id="soloCover" alt="" class="hidden">
+      </div>
+      <div>
+        <h2 id="soloTitle">Loading…</h2>
+        <p class="bookseries hidden" id="soloSeries"></p>
+        <p class="muted" id="soloAuthor"></p>
+        <p id="soloChapterNow"></p>
+        <p class="muted" id="soloResumeNote"></p>
+      </div>
+    </div>
+    <input type="range" id="soloSeek" class="slider" min="0" max="1000" step="1" value="0" aria-label="Book progress">
+    <div class="times"><span id="soloTNow">0:00</span><span id="soloTLeft"></span><span id="soloTDur">0:00</span></div>
+    <div class="controls">
+      <button id="soloBack30Btn" class="secondary skip" title="Back 30 seconds">−30s</button>
+      <button id="soloPlayBtn">▶</button>
+      <button id="soloFwd30Btn" class="secondary skip" title="Forward 30 seconds">+30s</button>
+      <span class="speedwrap">Speed
+        <select id="soloSpeedSel">
+          <option>0.75</option><option>0.9</option><option selected>1</option><option>1.1</option>
+          <option>1.25</option><option>1.5</option><option>1.75</option><option>2</option>
+        </select>
+      </span>
+      <span class="volumewrap">
+        <button id="soloMuteBtn" class="secondary" title="Mute / unmute" aria-label="Mute or unmute">🔊</button>
+        <span>Volume</span>
+        <input type="range" id="soloVolume" class="slider" min="0" max="100" step="1" value="100" aria-label="Volume">
+        <span id="soloVolumePct">100%</span>
+      </span>
+    </div>
+    <p class="muted hint">Your own player, separate from any party room — nobody else hears this or gets moved. Progress saves to your Audiobookshelf account as you listen.</p>
+    <p class="err" id="soloErr"></p>
+    <h2>Chapters</h2>
+    <ul id="soloChapters"></ul>
+  </section>
+
   <section id="partyCard" class="hidden">
     <div class="card">
       <div class="roomhead">
         <div class="grow">
-          <div class="code-lbl">Room code</div>
+          <div class="code-lbl" id="roomNameLbl">Book club</div>
           <span class="code" id="roomCode"></span>
         </div>
         <button id="shareBtn">Share invite</button>
         <button id="copyBtn" class="secondary">Copy invite link</button>
-        <button id="leaveBtn" class="secondary">Leave</button>
+        <button id="stepOutBtn" class="secondary" title="Back to your book clubs — you stay a member">← Book clubs</button>
+        <button id="leaveBtn" class="secondary" title="Remove yourself from this book club">Leave book club</button>
+        <button id="closeRoomBtn" class="secondary hidden" title="Host only: delete this book club for everyone">Close book club</button>
       </div>
       <p class="sharehint hidden" id="shareHint">You're on localhost — friends need the tunnel link. Open the party via your trycloudflare address to share that instead.</p>
       <p class="muted"><span id="hostNote"></span> <span class="pill" id="connNote"></span></p>
+      <p class="muted hidden" id="launchNote"></p>
       <h2>Listening together</h2>
       <ul id="participants"></ul>
+      <label>Your avatar</label>
+      <div class="avatar-picker" id="roomAvatarPicker" role="group" aria-label="Change your avatar"></div>
+    </div>
+
+    <div class="modetoggle" role="group" aria-label="Listening mode">
+      <button type="button" id="modeLiveBtn" class="active" aria-pressed="true">🎧 Live Party</button>
+      <button type="button" id="modeCatchUpBtn" aria-pressed="false">📚 Catch Up</button>
     </div>
 
     <div class="card" id="playerCard">
@@ -217,11 +451,15 @@
         </div>
         <div>
           <h2 id="bookTitle">No book picked yet</h2>
+          <p class="bookseries hidden" id="bookSeries"></p>
           <p class="muted" id="bookAuthor"></p>
           <p id="chapterNow"></p>
         </div>
       </div>
-      <input type="range" id="seek" class="slider" min="0" max="1000" step="1" value="0" aria-label="Book progress">
+      <div class="seekwrap">
+        <div id="listenerMarkers" aria-label="Other listeners' saved positions"></div>
+        <input type="range" id="seek" class="slider" min="0" max="1000" step="1" value="0" aria-label="Book progress">
+      </div>
       <div class="times"><span id="tNow">0:00</span><span id="tLeft"></span><span id="tDur">0:00</span></div>
       <div class="controls">
         <button id="backBtn" class="secondary skip" title="Back 30 seconds">−30s</button>
@@ -240,16 +478,37 @@
           <span id="volumePct">100%</span>
         </span>
       </div>
-      <p class="muted hint">Anyone can play/pause and set their own volume. The host controls seeking, speed and the book.</p>
+      <p class="muted hint" id="playerHint">Anyone can play/pause and set their own volume. The host controls seeking, speed and the book.</p>
       <h2>Chapters</h2>
       <ul id="chapters"></ul>
+    </div>
+
+    <div class="card hidden" id="catchUpCard">
+      <h2>Catch Up 📚</h2>
+      <div class="cu-viewtoggle" role="group" aria-label="Catch Up view">
+        <button type="button" id="cuPlayerViewBtn" class="active" aria-pressed="true">Player</button>
+        <button type="button" id="cuProgressViewBtn" aria-pressed="false">Progress only</button>
+      </div>
+      <p class="muted">Listen in your own time, together-ish. Everyone's saved position for this book is shared with the room — just the position, never your password (that isn't stored). Tap <strong>Catch up</strong> beside someone ahead of you to lock their point as <em>your</em> checkpoint: it stays fixed until you clear it or pick another, so it's your catch-up goal and your spoiler boundary.</p>
+      <p><strong id="cuBookTitle">No book picked yet</strong> <span class="muted" id="cuBookMeta"></span></p>
+      <div class="checkpoint" id="cuCheckpointBox">
+        <div class="code-lbl">Your checkpoint</div>
+        <div id="cuCheckpoint">No checkpoint yet.</div>
+        <div class="row hidden" id="cuClearWrap" style="margin-top:10px"><button id="cuClearBtn" class="secondary">Clear my checkpoint</button></div>
+      </div>
+      <p class="err" id="cuErr"></p>
+      <h2>Where everyone is</h2>
+      <div class="cu-legend hidden" id="cuLegend"></div>
+      <ul id="catchUpList"></ul>
+      <div class="row" style="margin-top:14px"><button id="cuRefreshBtn" class="secondary">Refresh positions</button></div>
+      <p class="muted" id="cuUpdated"></p>
     </div>
 
     <div class="card" id="pickerCard">
       <h2>Pick a book <span class="muted">(host)</span></h2>
       <div class="picker-controls">
         <div><label>Library</label><select id="librarySel"></select></div>
-        <div><label>Search</label><input id="searchBox" placeholder="Search title or author…"></div>
+        <div><label>Search</label><input id="searchBox" placeholder="Search title, author or series…"></div>
       </div>
       <ul id="items"></ul>
     </div>
@@ -265,6 +524,9 @@
 </div>
 
 <audio id="audio" preload="auto"></audio>
+<!-- Separate element for the personal player, so solo listening never
+     disturbs party-room audio (and vice versa). -->
+<audio id="soloAudio" preload="auto"></audio>
 
 <script>
 'use strict';
@@ -278,6 +540,40 @@ let currentTrackIdx = -1;
 let lastStatus = '', lastStatusAt = 0;
 let serverClockOffset = 0;
 let seekScrubbing = false;
+let viewMode = 'live'; // 'live' | 'catchup' — per-person view; checkpoints are personal too
+let catchUpView = 'player'; // 'player' | 'progress' within Catch Up
+let catchUpLocalActive = false; // true once you play/seek locally in Catch Up
+let librariesRequested = false; // book picker is host-only; load on becoming host
+let mainView = 'party'; // 'party' | 'server' — separate screens, see showMainView
+try {
+  if (localStorage.getItem('party-mode') === 'catchup') viewMode = 'catchup';
+  if (localStorage.getItem('party-catchup-view') === 'progress') catchUpView = 'progress';
+} catch(e) {}
+// Audiobook-themed avatars, chosen at login and changeable in the room.
+// Must match the server whitelist; null = initial letter. The choice is
+// remembered on this device and sent with login/create/join.
+const AVATARS = ['🎧','📚','🔖','🦉','🐉','🚀','🏰','🔮','🗡️','🐙','🦊','🐺','🦁','🐸','🌙','⭐','🍄','🕯️','🗝️','🧭'];
+let myAvatar = null;
+try { const a = localStorage.getItem('party-avatar'); if (AVATARS.includes(a)) myAvatar = a; } catch(e) {}
+function avatarOf(part) { return part && AVATARS.includes(part.avatar) ? part.avatar : null; }
+function initialOf(name) { return (name||'?').trim().charAt(0).toUpperCase() || '?'; }
+function renderAvatarPickers() {
+  for (const id of ['loginAvatarPicker','roomAvatarPicker']) {
+    const wrap = $(id); if (!wrap) continue;
+    wrap.innerHTML =
+      '<button type="button" class="avatar-choice initial' + (myAvatar ? '' : ' active') + '" data-avatar="" title="Just my initial" aria-label="No avatar, just my initial" aria-pressed="' + !myAvatar + '">Aa</button>' +
+      AVATARS.map(a => '<button type="button" class="avatar-choice' + (myAvatar === a ? ' active' : '') + '" data-avatar="' + a + '" title="Avatar ' + a + '" aria-label="Avatar ' + a + '" aria-pressed="' + (myAvatar === a) + '">' + a + '</button>').join('');
+    wrap.querySelectorAll('[data-avatar]').forEach(btn => btn.onclick = () => setMyAvatar(btn.dataset.avatar || null));
+  }
+}
+function setMyAvatar(a) {
+  myAvatar = AVATARS.includes(a) ? a : null;
+  try { if (myAvatar) localStorage.setItem('party-avatar', myAvatar); else localStorage.removeItem('party-avatar'); } catch(e) {}
+  renderAvatarPickers();
+  // In a room, tell everyone straight away; at login it rides along with
+  // the sign-in / create / join request instead.
+  if (room && pid) control({ action:'setAvatar', avatar: myAvatar });
+}
 
 async function api(method, path, body) {
   const r = await fetch(path, { method, headers: body ? {'Content-Type':'application/json'} : {}, body: body ? JSON.stringify(body) : undefined });
@@ -289,7 +585,46 @@ const fmt = s => { s = Math.max(0, Math.floor(s||0)); const h = Math.floor(s/360
   return (h ? h + ':' + String(m).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0'); };
 const isHost = () => room && room.hostId === pid;
 const book = () => room && room.state.book;
+const myParticipant = () => room ? room.participants.find(p => p.id === pid) : null;
+const myCheckpoint = () => { const meP = myParticipant(); return meP ? meP.checkpoint : null; };
+const mySavedPosition = () => { const meP = myParticipant();
+  return meP && meP.catchUp && meP.catchUp.position != null ? meP.catchUp.position : null; };
 function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+// "Series Name #3" from server metadata (series array, or the flat
+// seriesName/seriesSequence pair). Empty string when the book has no
+// series in Audiobookshelf — callers just omit the line.
+function seriesLabels(b) {
+  if (!b) return [];
+  const list = Array.isArray(b.series) && b.series.length
+    ? b.series
+    : (b.seriesName ? [{ name: b.seriesName, sequence: b.seriesSequence }] : []);
+  return list.filter(s => s && s.name)
+    .map(s => s.name + (s.sequence != null && s.sequence !== '' ? ' #' + s.sequence : ''));
+}
+function seriesLabel(b) { return seriesLabels(b).join(' · '); }
+// Picker order mirrors the server: series grouped by name in sequence
+// order (#1, #2, #2.5, #3 …), then standalones by title.
+function sortPickerItems(items) {
+  const key = it => {
+    const s = (Array.isArray(it.series) && it.series[0]) ||
+      (it.seriesName ? { name: it.seriesName, sequence: it.seriesSequence } : null);
+    const seq = s && s.sequence != null ? parseFloat(s.sequence) : NaN;
+    return { series: s ? String(s.name).toLowerCase() : null,
+             seq: Number.isFinite(seq) ? seq : null,
+             title: String(it.title || '').toLowerCase() };
+  };
+  return [...items].sort((a, b) => {
+    const ka = key(a), kb = key(b);
+    if (ka.series && kb.series) {
+      if (ka.series !== kb.series) return ka.series < kb.series ? -1 : 1;
+      if (ka.seq != null && kb.seq != null && ka.seq !== kb.seq) return ka.seq - kb.seq;
+      if (ka.seq != null && kb.seq == null) return -1;
+      if (ka.seq == null && kb.seq != null) return 1;
+    } else if (ka.series) return -1;
+    else if (kb.series) return 1;
+    return ka.title < kb.title ? -1 : ka.title > kb.title ? 1 : 0;
+  });
+}
 function targetPosition() {
   if (!room) return 0;
   const s = room.state;
@@ -341,31 +676,207 @@ function loadAt(pos, autoplay) {
   }
 }
 
+const fmtDur = s => { s = Math.round(Math.abs(s||0)); const h = Math.floor(s/3600), m = Math.round((s%3600)/60);
+  if (h && m === 60) return (h+1) + 'h';
+  return h ? h + 'h' + (m ? ' ' + m + 'm' : '') : (m ? m + 'm' : 'under a minute'); };
+function setCatchUpView(view) {
+  catchUpView = view === 'progress' ? 'progress' : 'player';
+  try { localStorage.setItem('party-catchup-view', catchUpView); } catch(e) {}
+  $('cuPlayerViewBtn').classList.toggle('active', catchUpView === 'player');
+  $('cuProgressViewBtn').classList.toggle('active', catchUpView === 'progress');
+  $('cuPlayerViewBtn').setAttribute('aria-pressed', catchUpView === 'player');
+  $('cuProgressViewBtn').setAttribute('aria-pressed', catchUpView === 'progress');
+  if (catchUpView === 'progress' && catchUpLocalActive && !audio.paused) {
+    audio.pause(); saveProgress(); // progress-only is view-only
+  }
+  if (room) applyState();
+}
+let applyingRoomMode = false;
+function setViewMode(mode) {
+  const leavingCatchUp = viewMode === 'catchup' && mode !== 'catchup';
+  if (room && pid && !applyingRoomMode && room.mode !== (mode === 'catchup' ? 'catchup' : 'live')) {
+    room.mode = mode === 'catchup' ? 'catchup' : 'live';
+    control({ action:'setMode', mode: room.mode });
+  }
+  viewMode = mode === 'catchup' ? 'catchup' : 'live';
+  try { localStorage.setItem('party-mode', viewMode); } catch(e) {}
+  $('modeLiveBtn').classList.toggle('active', viewMode === 'live');
+  $('modeCatchUpBtn').classList.toggle('active', viewMode === 'catchup');
+  $('modeLiveBtn').setAttribute('aria-pressed', viewMode === 'live');
+  $('modeCatchUpBtn').setAttribute('aria-pressed', viewMode === 'catchup');
+  if (viewMode === 'catchup') {
+    audio.pause(); // your audio only — the room's live playback is untouched
+    catchUpLocalActive = false;
+    $('joinOverlay').classList.add('hidden');
+    if (room) control({ action:'catchUpRefresh' });
+  } else if (leavingCatchUp) {
+    if (catchUpLocalActive) saveProgress();
+    catchUpLocalActive = false; // applyState re-syncs you to the live party
+  }
+  setCatchUpView(catchUpView);
+  if (room) applyState();
+}
+async function checkpointControl(payload) {
+  $('cuErr').textContent = '';
+  try {
+    const r = await api('POST', '/api/rooms/' + room.code + '/control', { pid, ...payload });
+    if (r.room) { room = r.room; serverClockOffset = room.state.serverTime - Date.now(); applyState(); }
+  } catch (e) { $('cuErr').textContent = e.message; }
+}
+function renderMarkers() {
+  const wrap = $('listenerMarkers');
+  const b = book();
+  if (!room || !b || !b.duration) { wrap.innerHTML = ''; return; }
+  const pct = pos => Math.min(98, Math.max(2, (pos / b.duration) * 100));
+  const markers = room.participants
+    .filter(p => p.id !== pid && p.catchUp && p.catchUp.position != null)
+    .map(p => '<span class="listener-marker" style="left:' + pct(p.catchUp.position) + '%" title="' +
+      escapeHtml(p.name) + ' · ' + fmt(p.catchUp.position) + '">' +
+      '<span class="lm-label">' + escapeHtml(p.name) + ' · ' + fmt(p.catchUp.position) + '</span>' +
+      '<span class="lm-avatar' + (avatarOf(p) ? ' emoji' : '') + '">' + (avatarOf(p) || escapeHtml(initialOf(p.name))) + '</span></span>');
+  const cp = myCheckpoint();
+  if (cp) markers.push('<span class="listener-marker checkpoint-marker" style="left:' + pct(cp.position) +
+    '%" title="Your checkpoint · ' + fmt(cp.position) + '">' +
+    '<span class="lm-label">🎯 ' + fmt(cp.position) + '</span><span class="lm-avatar">🎯</span></span>');
+  wrap.innerHTML = markers.join('');
+}
+function renderCatchUp() {
+  if (!room) return;
+  const b = book(), cp = myCheckpoint(), mine = mySavedPosition();
+  $('cuBookTitle').textContent = b ? b.title : 'No book picked yet';
+  $('cuBookMeta').textContent = b
+    ? [seriesLabel(b), b.author, b.narrator && ('narrated by ' + b.narrator), b.publishedYear, fmt(b.duration)].filter(Boolean).join(' · ')
+    : 'The host picks the book.';
+  $('cuClearWrap').classList.toggle('hidden', !cp);
+  if (cp) {
+    let dist = '';
+    if (mine != null) {
+      const d = cp.position - mine;
+      if (Math.abs(d) < 60) dist = '<br><span class="cu-dist done">✓ You are at your checkpoint — safe to join the chat</span>';
+      else if (d > 0) dist = '<br><span class="cu-dist">' + fmtDur(d) + ' of listening to reach it</span>';
+      else dist = '<br><span class="cu-dist past">You are ' + fmtDur(d) + ' past it — keep spoilers to yourself 🤫</span>';
+    }
+    $('cuCheckpoint').innerHTML = '<span class="big">' + fmt(cp.position) + '</span>' +
+      (b && b.duration ? ' <span class="muted">(' + (Math.round(cp.position / b.duration * 1000) / 10) + '%)</span>' : '') +
+      '<br><span class="muted">Locked from ' + escapeHtml(cp.targetName || 'a listener') +
+      '. It stays fixed until you clear it or lock a different point. Talk freely up to here — beyond is spoiler territory.</span>' + dist;
+  } else {
+    $('cuCheckpoint').textContent = b
+      ? 'No checkpoint yet. Tap Catch up beside a listener ahead of you to lock their point as your target.'
+      : 'No checkpoint yet — a book needs picking first.';
+  }
+  const dur = b ? b.duration : 0;
+  let latest = 0;
+  const sorted = [...room.participants].sort((a, b2) =>
+    ((b2.catchUp && b2.catchUp.position) ?? -1) - ((a.catchUp && a.catchUp.position) ?? -1));
+  const frontPos = sorted.length && sorted[0].catchUp ? sorted[0].catchUp.position : null;
+  const leader = frontPos != null ? sorted.find(p2 => p2.catchUp && p2.catchUp.position === frontPos) : null;
+  const leaderPct = frontPos != null && dur ? Math.min(100, Math.max(0, frontPos / dur * 100)) : null;
+  // Legend: solid = listened, striped different colour = gap from that
+  // listener up to the furthest listener, tick = your checkpoint.
+  const legend = $('cuLegend');
+  if (b && leader && frontPos > 0) {
+    legend.classList.remove('hidden');
+    legend.innerHTML = '<span><span class="sw sw-fill"></span>listened</span>' +
+      '<span><span class="sw sw-gap"></span>gap to furthest — ' + escapeHtml(leader.name) + ' · ' + fmt(frontPos) + '</span>' +
+      (cp ? '<span>🎯 your checkpoint</span>' : '');
+  } else legend.classList.add('hidden');
+  $('catchUpList').innerHTML = sorted.map(p => {
+    const cu = p.catchUp;
+    if (cu && cu.updatedAt > latest) latest = cu.updatedAt;
+    const isMe = p.id === pid;
+    const head = '<div class="cu-head"><span class="cu-name"><span class="cu-avatar">' + (avatarOf(p) || escapeHtml(initialOf(p.name))) + '</span>' + escapeHtml(p.name) +
+      (p.id === room.hostId ? ' <span class="pill host">👑 host</span>' : '') +
+      (isMe ? ' <span class="pill">you</span>' : '') +
+      (frontPos != null && frontPos > 0 && cu && cu.position === frontPos ? ' <span class="pill">🏁 in front</span>' : '') +
+      (cp && cp.targetId === p.id ? ' <span class="pill">🎯 your checkpoint</span>' : '') +
+      (p.online ? ' <span class="pill">in now</span>' : ' <span class="pill">away</span>') + '</span>';
+    if (!b) return '<li class="cu-member">' + head + '<span class="cu-pos">waiting for a book</span></div></li>';
+    // "Catch up" appears beside anyone ahead of you; tapping it locks
+    // their current saved position as your personal checkpoint.
+    const ahead = !isMe && cu && cu.position != null && cu.position > (mine == null ? 0 : mine);
+    const catchBtn = ahead
+      ? '<button type="button" class="cu-catchup-btn" data-catchup-target="' + p.id + '" title="Lock ' +
+        escapeHtml(p.name) + '&rsquo;s point (' + fmt(cu.position) + ') as your checkpoint">Catch up</button>'
+      : '';
+    if (!cu || cu.position == null)
+      return '<li class="cu-member">' + head + '<span class="cu-pos">no saved position for this book yet</span></div></li>';
+    const pct = cu.percent != null ? cu.percent : (dur ? Math.round(cu.position / dur * 1000) / 10 : 0);
+    let dist = '';
+    if (cp && !isMe) {
+      const d = cp.position - cu.position;
+      if (Math.abs(d) < 60) dist = '<div class="cu-dist done">✓ At your checkpoint</div>';
+      else if (d > 0) dist = '<div class="cu-dist">' + fmtDur(d) + ' short of your checkpoint</div>';
+      else dist = '<div class="cu-dist past">' + fmtDur(d) + ' past your checkpoint 🤫</div>';
+    }
+    // Striped gap segment from this listener to the furthest listener
+    // (the leader's own bar is plain full colour — no gap).
+    const myPct = Math.min(100, Math.max(0, pct));
+    const gap = (leaderPct != null && cu.position < frontPos)
+      ? '<div class="cu-gap" style="left:' + myPct + '%;width:' + Math.max(0, leaderPct - myPct) + '%" title="Gap to furthest (' +
+        escapeHtml(leader.name) + ' · ' + fmt(frontPos) + '): ' + fmtDur(frontPos - cu.position) + ' behind"></div>'
+      : '';
+    const gapLabel = (leader && cu.position < frontPos)
+      ? '<div class="cu-gaplabel">' + fmtDur(frontPos - cu.position) + ' behind ' + escapeHtml(leader.name) + ' (furthest)</div>'
+      : '';
+    return '<li class="cu-member">' + head +
+      '<span class="cu-actions"><span class="cu-pos">' + fmt(cu.position) + ' · ' + pct + '%' +
+      (cu.isFinished ? ' · finished 🎉' : '') + '</span>' + catchBtn + '</span></div>' +
+      '<div class="cu-bar"><div class="cu-fill" style="width:' + myPct + '%"></div>' + gap +
+      (cp && dur ? '<div class="cu-marker" style="left:calc(' + Math.min(100, cp.position / dur * 100) + '% - 1px)" title="Your checkpoint"></div>' : '') +
+      '</div>' + gapLabel + dist + '</li>';
+  }).join('');
+  document.querySelectorAll('[data-catchup-target]').forEach(btn =>
+    btn.onclick = () => checkpointControl({ action:'setCheckpoint', targetId: btn.dataset.catchupTarget }));
+  $('cuUpdated').textContent = latest ? 'Positions as saved in Audiobookshelf, last checked ' + new Date(latest).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + '.' : '';
+  renderMarkers();
+}
 function applyState() {
   if (!room) return;
   const s = room.state, b = s.book;
   $('roomCode').textContent = room.code;
+  $('roomNameLbl').textContent = room.name || 'Book club';
   $('hostNote').textContent = isHost() ? 'You are the host.' : 'Host controls seek, speed and book choice.';
-  $('pickerCard').classList.toggle('hidden', !isHost());
+  const inCatchUp = viewMode === 'catchup';
+  const progressOnly = inCatchUp && catchUpView === 'progress';
+  // The book is locked to the room: only the host sees the picker
+  // (in either mode), and the server rejects setBook from anyone else.
+  $('pickerCard').classList.toggle('hidden', !isHost() || progressOnly);
+  if (isHost() && !librariesRequested && !$('librarySel').options.length) {
+    librariesRequested = true;
+    loadLibraries().catch(() => { librariesRequested = false; });
+  }
+  $('closeRoomBtn').classList.toggle('hidden', !isHost());
+  $('catchUpCard').classList.toggle('hidden', !inCatchUp);
+  $('playerCard').classList.toggle('hidden', progressOnly);
+  $('playerHint').textContent = inCatchUp
+    ? 'Catch Up player: this is just you, resuming from your own saved position. Markers show where everyone else has got to.'
+    : 'Anyone can play/pause and set their own volume. The host controls seeking, speed and the book.';
+  renderCatchUp();
   $('participants').innerHTML = room.participants.map(p =>
-    '<li class="chip"><span class="avatar">' + escapeHtml((p.name||'?').trim().charAt(0).toUpperCase() || '?') +
+    '<li class="chip"><span class="avatar' + (avatarOf(p) ? ' emoji' : '') + '">' + (avatarOf(p) || escapeHtml(initialOf(p.name))) +
     '<span class="dot ' + (p.online ? (p.status==='buffering' ? 'buf' : 'on') : '') + '"></span></span>' +
     '<span><span class="pname">' + escapeHtml(p.name) + '</span>' +
     (p.id === room.hostId ? ' <span class="pill host">👑 host</span>' : '') +
     (p.id === pid ? ' <span class="pill">you</span>' : '') +
-    '<br><span class="pstat">' + (p.online ? p.status : 'offline') + '</span></span></li>').join('');
-  $('playBtn').textContent = s.playing ? '⏸' : '▶';
-  if (document.activeElement !== $('speedSel')) $('speedSel').value = String(s.speed);
-  $('speedSel').disabled = !isHost();
-  $('seek').disabled = !isHost();
-  $('backBtn').disabled = $('fwdBtn').disabled = !isHost();
+    '<br><span class="pstat">' + (p.online ? ('in now · ' + p.status) : 'away — still a member') + '</span></span></li>').join('');
+  $('playBtn').textContent = inCatchUp ? (audio.paused ? '▶' : '⏸') : (s.playing ? '⏸' : '▶');
+  if (!inCatchUp && document.activeElement !== $('speedSel')) $('speedSel').value = String(s.speed);
+  // In Catch Up the player is personal: everyone can seek/speed for themselves.
+  $('speedSel').disabled = !inCatchUp && !isHost();
+  $('seek').disabled = !inCatchUp && !isHost();
+  $('backBtn').disabled = $('fwdBtn').disabled = !inCatchUp && !isHost();
 
-  if (!b) { $('bookTitle').textContent = 'No book picked yet'; return; }
+  if (!b) { $('bookTitle').textContent = 'No book picked yet'; $('bookSeries').textContent = ''; $('bookSeries').classList.add('hidden'); $('bookAuthor').textContent = ''; $('joinOverlay').classList.add('hidden'); return; }
   try { localStorage.setItem('party-last-book', JSON.stringify({ itemId: b.itemId, title: b.title })); } catch(e) {}
+  // Header text refreshes every state update (cheap), so corrected
+  // metadata shows without re-picking; cover/chapters stay guarded.
+  $('bookTitle').textContent = b.title;
+  $('bookSeries').textContent = seriesLabel(b);
+  $('bookSeries').classList.toggle('hidden', !seriesLabel(b));
+  $('bookAuthor').textContent = [b.author, b.narrator && ('narrated by ' + b.narrator), b.publishedYear].filter(Boolean).join(' · ');
   if ($('bookTitle').dataset.itemId !== b.itemId) {
     $('bookTitle').dataset.itemId = b.itemId;
-    $('bookTitle').textContent = b.title;
-    $('bookAuthor').textContent = [b.author, b.narrator && ('narrated by ' + b.narrator)].filter(Boolean).join(' · ');
     $('coverFallback').textContent = (b.title||'🎧').trim().charAt(0).toUpperCase() || '🎧';
     $('cover').classList.add('hidden');
     $('cover').onload = () => $('cover').classList.remove('hidden');
@@ -378,11 +889,18 @@ function applyState() {
     $('chapters').innerHTML = b.chapters.map((c,i) =>
       '<li class="chapter" data-start="' + c.start + '"><span>' + escapeHtml(c.title || ('Chapter ' + (i+1))) +
       '</span><span class="ctime">' + fmt(c.start) + '</span></li>').join('');
-    document.querySelectorAll('.chapter').forEach(el => el.onclick = () => { if (isHost()) control({action:'seek', position:Number(el.dataset.start)}); });
+    document.querySelectorAll('.chapter').forEach(el => el.onclick = () => { if (viewMode === 'catchup') localSeek(Number(el.dataset.start)); else if (isHost()) control({action:'seek', position:Number(el.dataset.start)}); });
     currentTrackIdx = -1;
+    catchUpLocalActive = false;
+  }
+  if (viewMode === 'catchup') {
+    $('joinOverlay').classList.add('hidden');
+    if (!seekScrubbing) renderSeek(catchUpLocalActive && currentTrackIdx >= 0 ? localPosition() : (mySavedPosition() ?? 0));
+    return;
   }
   const target = targetPosition();
   if (!seekScrubbing) renderSeek(gestureReady && currentTrackIdx >= 0 ? localPosition() : target);
+  if (solo) { audio.pause(); $('joinOverlay').classList.add('hidden'); return; } // personal player open: don't fight it for this device's speakers
   if (!gestureReady) {
     $('joinOverlay').classList.remove('hidden');
     $('overlayTitle').textContent = b.title;
@@ -419,34 +937,74 @@ audio.addEventListener('canplay', () => reportStatus('ready'));
 audio.addEventListener('ended', () => {
   const b = book(); if (!b) return;
   const next = currentTrackIdx + 1;
-  if (next < b.tracks.length) loadAt(b.tracks[next].startOffset + 0.01, room.state.playing);
+  if (next < b.tracks.length) loadAt(b.tracks[next].startOffset + 0.01, viewMode === 'catchup' ? catchUpLocalActive : room.state.playing);
+  else if (viewMode === 'catchup') { saveProgressAt(b.duration); $('playBtn').textContent = '▶'; }
   else if (room.state.playing) control({ action:'pause', position: b.duration });
 });
+audio.addEventListener('play', () => { if (viewMode === 'catchup') $('playBtn').textContent = '⏸'; });
+audio.addEventListener('pause', () => { if (viewMode === 'catchup') $('playBtn').textContent = '▶'; });
 setInterval(() => {
   if (!room || !book()) return;
-  const pos = gestureReady && currentTrackIdx >= 0 ? localPosition() : targetPosition();
+  const pos = viewMode === 'catchup'
+    ? (catchUpLocalActive && currentTrackIdx >= 0 ? localPosition() : (mySavedPosition() ?? 0))
+    : (gestureReady && currentTrackIdx >= 0 ? localPosition() : targetPosition());
   if (!seekScrubbing) renderSeek(pos);
   const ch = [...book().chapters].reverse().find(c => pos >= c.start);
   $('chapterNow').textContent = ch ? ch.title : '';
   document.querySelectorAll('.chapter').forEach(el => el.classList.toggle('current', !!ch && Number(el.dataset.start) === ch.start));
-  if (gestureReady && room.state.playing && currentTrackIdx >= 0 && !audio.paused) {
+  if (viewMode !== 'catchup' && gestureReady && room.state.playing && currentTrackIdx >= 0 && !audio.paused) {
     const drift = targetPosition() - localPosition();
     if (Math.abs(drift) > 2) loadAt(targetPosition(), true);
     else audio.playbackRate = room.state.speed * (Math.abs(drift) > 0.3 ? (drift > 0 ? 1.05 : 0.95) : 1);
   }
 }, 1000);
 setInterval(() => saveProgress(), 30000);
+function saveProgressAt(pos) {
+  if (!book()) return;
+  api('POST', '/api/progress', { itemId: book().itemId, currentTime: pos, duration: book().duration }).catch(()=>{});
+}
 function saveProgress() {
   if (!book() || currentTrackIdx < 0) return;
-  api('POST', '/api/progress', { itemId: book().itemId, currentTime: localPosition(), duration: book().duration }).catch(()=>{});
+  // In Catch Up only save when you have actually been listening locally —
+  // never overwrite your saved position with the live party's position.
+  if (viewMode === 'catchup' && !catchUpLocalActive) return;
+  saveProgressAt(localPosition());
+}
+function localSeek(pos) {
+  if (!book()) return;
+  gestureReady = true;
+  catchUpLocalActive = true;
+  const wasPlaying = !audio.paused;
+  loadAt(pos, wasPlaying);
+  audio.playbackRate = Number($('speedSel').value) || 1;
+  renderSeek(pos);
+  saveProgressAt(pos);
 }
 
 $('playBtn').onclick = () => {
   gestureReady = true;
   if (!room || !book()) return;
+  if (viewMode === 'catchup') {
+    // Personal playback from your own saved position; the live party
+    // and everyone else are untouched.
+    if (!audio.paused) { audio.pause(); saveProgress(); }
+    else {
+      if (!catchUpLocalActive) { catchUpLocalActive = true; loadAt(mySavedPosition() ?? 0, true); }
+      else audio.play().catch(()=>{});
+      audio.playbackRate = Number($('speedSel').value) || 1;
+    }
+    return;
+  }
   if (room.state.playing) { control({ action:'pause', position: targetPosition() }); saveProgress(); }
   else control({ action:'play', position: targetPosition() });
 };
+$('modeLiveBtn').onclick = () => setViewMode('live');
+$('modeCatchUpBtn').onclick = () => setViewMode('catchup');
+$('cuPlayerViewBtn').onclick = () => setCatchUpView('player');
+$('cuProgressViewBtn').onclick = () => setCatchUpView('progress');
+$('cuRefreshBtn').onclick = () => control({ action:'catchUpRefresh', force:true });
+$('cuClearBtn').onclick = () => checkpointControl({ action:'clearCheckpoint' });
+setInterval(() => { if (room && viewMode === 'catchup' && !$('partyCard').classList.contains('hidden')) control({ action:'catchUpRefresh' }); }, 60000);
 $('bigJoin').onclick = () => { gestureReady = true; $('joinOverlay').classList.add('hidden'); applyState(); };
 // Seek bar: preview while scrubbing, commit on release. 0 and 1000 map to
 // exactly the start and exactly the end of the book.
@@ -463,7 +1021,8 @@ $('seek').addEventListener('change', e => {
   const v = Number(e.target.value);
   const position = v <= 0 ? 0 : v >= 1000 ? b.duration : (v / 1000) * b.duration;
   renderSeek(position);
-  control({ action:'seek', position });
+  if (viewMode === 'catchup') localSeek(position);
+  else control({ action:'seek', position });
 });
 $('seek').addEventListener('pointerup', () => {
   // 'change' normally follows and clears the flag; this covers a press
@@ -491,9 +1050,9 @@ $('muteBtn').onclick = () => applyVolume(audio.muted || audio.volume === 0 ? (la
   try { saved = localStorage.getItem('party-volume'); } catch(e) {}
   applyVolume(saved === null ? 100 : Number(saved), false);
 })();
-$('backBtn').onclick = () => control({ action:'seek', position: Math.max(0, targetPosition() - 30) });
-$('fwdBtn').onclick = () => control({ action:'seek', position: targetPosition() + 30 });
-$('speedSel').onchange = e => control({ action:'speed', speed: Number(e.target.value) });
+$('backBtn').onclick = () => viewMode === 'catchup' ? localSeek(Math.max(0, (catchUpLocalActive && currentTrackIdx >= 0 ? localPosition() : (mySavedPosition() ?? 0)) - 30)) : control({ action:'seek', position: Math.max(0, targetPosition() - 30) });
+$('fwdBtn').onclick = () => viewMode === 'catchup' ? localSeek((catchUpLocalActive && currentTrackIdx >= 0 ? localPosition() : (mySavedPosition() ?? 0)) + 30) : control({ action:'seek', position: targetPosition() + 30 });
+$('speedSel').onchange = e => { if (viewMode === 'catchup') audio.playbackRate = Number(e.target.value) || 1; else control({ action:'speed', speed: Number(e.target.value) }); };
 // Invite links use the public share origin when the server knows one
 // (PUBLIC_URL, or an auto-detected Cloudflare Quick Tunnel), so the host
 // can stay on localhost and still share the tunnel link unedited.
@@ -547,17 +1106,511 @@ $('copyBtn').onclick = async () => {
   setTimeout(() => $('copyBtn').textContent = 'Copy invite link', 2000);
 };
 window.addEventListener('beforeunload', () => {
-  if (room && pid) navigator.sendBeacon('/api/rooms/' + room.code + '/leave', new Blob([JSON.stringify({ pid })], { type: 'application/json' }));
+  // Closing the tab just steps out — membership stays, like a group chat.
+  if (room && pid) navigator.sendBeacon('/api/rooms/' + room.code + '/away', new Blob([JSON.stringify({ pid })], { type: 'application/json' }));
 });
-$('leaveBtn').onclick = async () => {
-  saveProgress();
-  try { await api('POST', '/api/rooms/' + room.code + '/leave', { pid }); } catch(e) {}
+function exitRoomView(message) {
   stopSync();
   if (shareTimer) { clearInterval(shareTimer); shareTimer = null; }
   room = null; pid = null; currentTrackIdx = -1; audio.pause(); audio.removeAttribute('src');
-  $('partyCard').classList.add('hidden'); $('roomCard').classList.remove('hidden');
-  history.replaceState(null, '', location.pathname);
+  showMainView('party');
+  if (message) $('roomErr').textContent = message;
+  loadMyRooms();
+}
+function handleRoomClosed(byName) {
+  $('joinOverlay').classList.add('hidden');
+  exitRoomView(byName ? ('The host (' + byName + ') closed the book club.') : 'That book club has been closed.');
+}
+$('closeRoomBtn').onclick = async () => {
+  if (!room || !confirm('Close this book club fully, for everyone? The club, its checkpoints and positions list are deleted and nobody can rejoin. This cannot be undone.')) return;
+  try { await api('POST', '/api/rooms/' + room.code + '/control', { pid, action:'closeRoom' }); } catch(e) { console.warn(e.message); }
+  $('joinOverlay').classList.add('hidden');
+  exitRoomView('Book club closed.');
 };
+$('leaveBtn').onclick = async () => {
+  if (!room || !confirm('Leave this book club? You will be removed from the member list and your checkpoint goes with you. The club carries on without you' + (isHost() ? ', and the longest-standing remaining member becomes host' : '') + '. You would need the invite code to join again.')) return;
+  saveProgress();
+  try { await api('POST', '/api/rooms/' + room.code + '/leave', { pid }); } catch(e) {}
+  $('joinOverlay').classList.add('hidden');
+  exitRoomView('You left the book club.');
+};
+$('stepOutBtn').onclick = async () => {
+  // Back to the list without leaving — the club stays open for you.
+  saveProgress();
+  const code = room && room.code, myPid = pid;
+  $('joinOverlay').classList.add('hidden');
+  exitRoomView('');
+  if (code) api('POST', '/api/rooms/' + code + '/away', { pid: myPid }).catch(()=>{});
+};
+
+/* ---------- Personal (solo) player ---------- */
+// Standalone playback, separate from Listening Party rooms: its own
+// audio element, its own view, no room joined/created/touched, nobody
+// synced. Starts from YOUR saved Audiobookshelf position (even if you
+// tapped a book someone else is listening to) and saves progress back
+// to your account as you listen.
+const soloAudio = $('soloAudio');
+let solo = null; // { book, trackIdx, scrubbing, savedAt }
+let soloReturnTo = null; // main view ('party'|'server') to restore when solo closes
+function soloPosition() {
+  if (!solo || solo.trackIdx < 0) return solo ? solo.startAt : 0;
+  return solo.book.tracks[solo.trackIdx].startOffset + (soloAudio.currentTime || 0);
+}
+function soloTrackFor(pos) {
+  const b = solo.book;
+  let idx = b.tracks.findIndex(t => pos < t.startOffset + t.duration);
+  if (idx < 0) idx = b.tracks.length - 1;
+  return { idx, track: b.tracks[idx], offset: Math.max(0, pos - b.tracks[idx].startOffset) };
+}
+function soloRenderSeek(pos) {
+  if (!solo) return;
+  const dur = solo.book.duration || 0;
+  const clamped = dur ? Math.min(dur, Math.max(0, pos)) : 0;
+  const pct = dur ? (clamped / dur) * 100 : 0;
+  if (!solo.scrubbing) $('soloSeek').value = Math.round(pct * 10);
+  setRangeFill($('soloSeek'), pct);
+  $('soloTNow').textContent = fmt(clamped);
+  $('soloTLeft').textContent = '-' + fmt(dur - clamped);
+  $('soloTDur').textContent = fmt(dur);
+  const ch = [...solo.book.chapters].reverse().find(c => clamped >= c.start);
+  $('soloChapterNow').textContent = ch ? ch.title : '';
+  document.querySelectorAll('#soloChapters .chapter').forEach(el =>
+    el.classList.toggle('current', !!ch && Number(el.dataset.start) === ch.start));
+}
+function soloLoadAt(pos, autoplay) {
+  if (!solo) return;
+  pos = Math.max(0, Math.min(pos, solo.book.duration || pos));
+  const t = soloTrackFor(pos);
+  solo.startAt = pos;
+  if (t.idx !== solo.trackIdx) {
+    solo.trackIdx = t.idx;
+    soloAudio.src = '/api/stream/' + encodeURIComponent(solo.book.itemId) + '/' + encodeURIComponent(t.track.ino);
+    soloAudio.load();
+    soloAudio.addEventListener('loadedmetadata', function once() {
+      soloAudio.removeEventListener('loadedmetadata', once);
+      try { soloAudio.currentTime = t.offset; } catch(e) {}
+      soloAudio.playbackRate = Number($('soloSpeedSel').value) || 1;
+      if (autoplay) soloAudio.play().catch(() => { $('soloPlayBtn').textContent = '▶'; });
+    });
+  } else {
+    if (Math.abs(soloAudio.currentTime - t.offset) > 0.5) { try { soloAudio.currentTime = t.offset; } catch(e) {} }
+    if (autoplay && soloAudio.paused) soloAudio.play().catch(() => {});
+  }
+  soloRenderSeek(pos);
+}
+function soloSaveProgress() {
+  if (!solo || solo.trackIdx < 0) return;
+  const pos = soloPosition();
+  api('POST', '/api/progress', { itemId: solo.book.itemId, currentTime: pos, duration: solo.book.duration }).catch(()=>{});
+}
+async function openSolo(itemId) {
+  if (!itemId) return;
+  $('soloErr').textContent = '';
+  let data;
+  try { data = await api('GET', '/api/listen/' + encodeURIComponent(itemId)); }
+  catch (e) { $('serverErr').textContent = e.message; return; }
+  const b = data.book;
+  solo = { book: b, trackIdx: -1, scrubbing: false, startAt: (data.progress && data.progress.currentTime) || 0 };
+  // Show solo as its own view; remember what to restore on Back. Any
+  // party room stays joined in the background, untouched — we only
+  // pause this device's party audio so two books don't play at once.
+  soloReturnTo = mainView;
+  for (const id of ['roomCard','serverCard','partyCard','mainNav']) $(id).classList.add('hidden');
+  $('joinOverlay').classList.add('hidden');
+  audio.pause();
+  $('soloCard').classList.remove('hidden');
+  $('soloTitle').textContent = b.title;
+  $('soloSeries').textContent = seriesLabel(b);
+  $('soloSeries').classList.toggle('hidden', !seriesLabel(b));
+  $('soloAuthor').textContent = [b.author, b.narrator && ('narrated by ' + b.narrator), b.publishedYear].filter(Boolean).join(' · ');
+  $('soloResumeNote').textContent = solo.startAt > 0
+    ? 'Resuming from your saved position, ' + fmt(solo.startAt) + (data.progress.percent ? ' (' + data.progress.percent + '%)' : '') + '.'
+    : 'Starting from the beginning — you have no saved position in this book.';
+  $('soloCoverFallback').textContent = (b.title||'🎧').trim().charAt(0).toUpperCase() || '🎧';
+  $('soloCover').classList.add('hidden');
+  $('soloCover').onload = () => $('soloCover').classList.remove('hidden');
+  let coverRetried = false;
+  $('soloCover').onerror = () => {
+    $('soloCover').classList.add('hidden');
+    if (!coverRetried) { coverRetried = true; setTimeout(() => { $('soloCover').src = '/api/items/' + encodeURIComponent(b.itemId) + '/cover?w=600&r=1'; }, 800); }
+  };
+  $('soloCover').src = '/api/items/' + encodeURIComponent(b.itemId) + '/cover?w=600';
+  $('soloChapters').innerHTML = b.chapters.length ? b.chapters.map((c,i) =>
+    '<li class="chapter" data-start="' + c.start + '"><span>' + escapeHtml(c.title || ('Chapter ' + (i+1))) +
+    '</span><span class="ctime">' + fmt(c.start) + '</span></li>').join('')
+    : '<li class="empty">No chapters in this book</li>';
+  document.querySelectorAll('#soloChapters .chapter').forEach(el =>
+    el.onclick = () => { soloLoadAt(Number(el.dataset.start), !soloAudio.paused); soloSaveProgress(); });
+  try { history.replaceState(null, '', '/listen?book=' + encodeURIComponent(b.itemId)); } catch(e) {}
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // The tap on the cover / Listen button is the user gesture, so
+  // autoplay from the saved position is allowed.
+  soloLoadAt(solo.startAt, true);
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: b.title, artist: b.author || '', album: seriesLabel(b) || '',
+        artwork: [{ src: '/api/items/' + encodeURIComponent(b.itemId) + '/cover?w=600' }],
+      });
+    } catch(e) {}
+  }
+}
+function closeSolo() {
+  soloSaveProgress();
+  soloAudio.pause();
+  soloAudio.removeAttribute('src');
+  soloAudio.load();
+  solo = null;
+  $('soloCard').classList.add('hidden');
+  const backTo = soloReturnTo || 'server';
+  soloReturnTo = null;
+  showMainView(backTo);
+  if (room) applyState(); // re-sync this device to the party
+  if (backTo === 'server') loadServerListening(); // your bar will have moved
+}
+$('soloBackBtn').onclick = closeSolo;
+$('soloPlayBtn').onclick = () => {
+  if (!solo) return;
+  if (!soloAudio.paused) { soloAudio.pause(); soloSaveProgress(); }
+  else if (solo.trackIdx < 0) soloLoadAt(solo.startAt, true);
+  else soloAudio.play().catch(()=>{});
+};
+$('soloBack30Btn').onclick = () => { if (solo) { soloLoadAt(soloPosition() - 30, !soloAudio.paused); soloSaveProgress(); } };
+$('soloFwd30Btn').onclick = () => { if (solo) { soloLoadAt(soloPosition() + 30, !soloAudio.paused); soloSaveProgress(); } };
+$('soloSpeedSel').onchange = e => { soloAudio.playbackRate = Number(e.target.value) || 1; };
+$('soloSeek').addEventListener('pointerdown', () => { if (solo) solo.scrubbing = true; });
+$('soloSeek').addEventListener('input', e => {
+  if (!solo) return;
+  solo.scrubbing = true;
+  soloRenderSeek((Number(e.target.value) / 1000) * solo.book.duration);
+});
+$('soloSeek').addEventListener('change', e => {
+  if (!solo) return;
+  const v = Number(e.target.value);
+  const position = v <= 0 ? 0 : v >= 1000 ? solo.book.duration : (v / 1000) * solo.book.duration;
+  solo.scrubbing = false;
+  soloLoadAt(position, !soloAudio.paused);
+  soloSaveProgress();
+});
+$('soloSeek').addEventListener('pointerup', () => {
+  setTimeout(() => { if (solo) solo.scrubbing = false; }, 400);
+});
+// Solo volume shares the party volume preference on this device.
+let soloLastAudible = 100;
+function applySoloVolume(v, save) {
+  v = Math.min(100, Math.max(0, Math.round(Number(v) || 0)));
+  if (v > 0) soloLastAudible = v;
+  soloAudio.volume = v / 100;
+  soloAudio.muted = v === 0;
+  $('soloVolume').value = v;
+  setRangeFill($('soloVolume'), v);
+  $('soloVolumePct').textContent = v + '%';
+  $('soloMuteBtn').textContent = v === 0 ? '🔇' : v <= 50 ? '🔉' : '🔊';
+  if (save) { applyVolume(v, true); }
+}
+$('soloVolume').addEventListener('input', e => applySoloVolume(e.target.value, true));
+$('soloMuteBtn').onclick = () => applySoloVolume(soloAudio.muted || soloAudio.volume === 0 ? (soloLastAudible || 100) : 0, true);
+(function initSoloVolume() {
+  let saved = null;
+  try { saved = localStorage.getItem('party-volume'); } catch(e) {}
+  applySoloVolume(saved === null ? 100 : Number(saved), false);
+})();
+soloAudio.addEventListener('play', () => { $('soloPlayBtn').textContent = '⏸'; });
+soloAudio.addEventListener('pause', () => { $('soloPlayBtn').textContent = '▶'; });
+soloAudio.addEventListener('ended', () => {
+  if (!solo) return;
+  const next = solo.trackIdx + 1;
+  if (next < solo.book.tracks.length) soloLoadAt(solo.book.tracks[next].startOffset + 0.01, true);
+  else {
+    api('POST', '/api/progress', { itemId: solo.book.itemId, currentTime: solo.book.duration, duration: solo.book.duration }).catch(()=>{});
+    $('soloPlayBtn').textContent = '▶';
+    $('soloResumeNote').textContent = 'Finished 🎉';
+  }
+});
+setInterval(() => {
+  if (!solo) return;
+  if (!solo.scrubbing) soloRenderSeek(soloPosition());
+}, 1000);
+setInterval(() => { if (solo && !soloAudio.paused) soloSaveProgress(); }, 15000);
+window.addEventListener('beforeunload', () => {
+  if (solo && solo.trackIdx >= 0) {
+    navigator.sendBeacon('/api/progress', new Blob([JSON.stringify({
+      itemId: solo.book.itemId, currentTime: soloPosition(), duration: solo.book.duration,
+    })], { type: 'application/json' }));
+  }
+});
+
+/* ---------- Server listening dashboard ---------- */
+let serverData = null;
+let serverGroup = 'user'; // 'user' | 'book'
+let serverOpen = true; // Server listening is its own screen now; it loads when shown
+let serverLoading = false;
+try { if (localStorage.getItem('party-server-group') === 'book') serverGroup = 'book'; } catch(e) {}
+function fmtAgo(ts) {
+  if (!ts) return 'last listened unknown';
+  const mins = Math.floor((Date.now() - ts) / 60000);
+  if (mins < 1) return 'listening just now';
+  if (mins < 60) return 'listened ' + mins + 'm ago';
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return 'listened ' + hours + 'h ago';
+  const days = Math.floor(hours / 24);
+  if (days < 30) return 'listened ' + days + 'd ago';
+  return 'listened ' + new Date(ts).toLocaleDateString([], { day:'numeric', month:'short', year:'numeric' });
+}
+function slCoverHtml(b) {
+  // Prominent cover, clickable: opens the personal player (separate
+  // from party rooms) at your own saved position. The initial-letter
+  // placeholder sits behind the image, so a missing cover still shows
+  // something recognisable.
+  return '<button type="button" class="sl-cover" data-listen="' + escapeHtml(b.itemId) + '" ' +
+    'title="Listen to ' + escapeHtml(b.title) + ' from your saved position" aria-label="Listen to ' + escapeHtml(b.title) + '">' +
+    '<span class="initials">' + escapeHtml((b.title||'?').trim().charAt(0).toUpperCase() || '?') + '</span>' +
+    '<img src="/api/items/' + encodeURIComponent(b.itemId) + '/cover?w=300" alt="" loading="lazy" ' +
+    'onerror="if(!this.dataset.r){this.dataset.r=1;setTimeout(()=>{this.src=\'/api/items/' + encodeURIComponent(b.itemId) + '/cover?w=300&r=1\'},800)}else{this.remove()}">' +
+    '<span class="sl-playbadge">▶</span></button>';
+}
+function slListenBtnHtml(b) {
+  return '<button type="button" class="sl-listen-btn" data-listen="' + escapeHtml(b.itemId) + '" ' +
+    'title="Play in your personal player, from your saved position — separate from any party room">▶ Listen</button>';
+}
+function slActionsHtml(b, username) {
+  // Solo listen, plus launch straight into a room with this book
+  // locked in: Live Party ready to invite, or Catch Up with this
+  // person's saved position locked as your checkpoint.
+  const party = '<button type="button" class="sl-party-btn secondary" data-party-item="' + escapeHtml(b.itemId) + '" ' +
+    'title="Create a party room with this book locked in, ready to invite people">🎧 Listen as Party</button>';
+  const catchUp = username
+    ? '<button type="button" class="sl-catchup-btn secondary" data-catchup-item="' + escapeHtml(b.itemId) + '" ' +
+      'data-catchup-name="' + escapeHtml(username) + '" data-catchup-pos="' + (Number(b.currentTime) || 0) + '" ' +
+      'title="Create a Catch Up room and lock ' + escapeHtml(username) + '&rsquo;s saved position (' + fmt(b.currentTime) + ') as your checkpoint">📚 Catch Up to ' + escapeHtml(username) + '</button>'
+    : '<button type="button" class="sl-catchup-btn secondary" data-catchup-item="' + escapeHtml(b.itemId) + '" ' +
+      'title="Create a Catch Up room with this book locked in">📚 Catch Up</button>';
+  return '<div class="sl-actions">' + slListenBtnHtml(b) + party + catchUp + '</div>';
+}
+function slProgressHtml(b) {
+  const pct = Math.min(100, Math.max(0, Number(b.percent) || 0));
+  return '<div class="sl-bar"><div class="sl-fill" style="width:' + pct + '%"></div></div>' +
+    '<div class="sl-progress"><span class="pct">' + pct + '%</span>' +
+    '<span>' + fmt(b.currentTime) + (b.duration ? ' of ' + fmt(b.duration) : '') + '</span>' +
+    (b.timeLeft != null ? '<span>' + fmtDur(b.timeLeft) + ' left</span>' : '') +
+    '<span title="' + (b.lastUpdate ? escapeHtml(new Date(b.lastUpdate).toLocaleString()) : '') + '">' + fmtAgo(b.lastUpdate) + '</span></div>';
+}
+function slBookMeta(b) {
+  return [b.author, b.narrator && ('narrated by ' + b.narrator), b.publishedYear].filter(Boolean).join(' · ');
+}
+function slUserHead(u) {
+  return '<div class="sl-user-head"><span class="cu-avatar">' + (AVATARS.includes(u.avatar) ? u.avatar : escapeHtml(initialOf(u.username))) + '</span>' +
+    '<span class="sl-username">' + escapeHtml(u.username) + '</span>' +
+    (u.isYou ? ' <span class="pill">you</span>' : '') +
+    (u.type === 'admin' || u.type === 'root' ? ' <span class="pill">admin</span>' : '') +
+    '<span class="muted">' + (u.totalInProgress
+      ? u.totalInProgress + (u.totalInProgress === 1 ? ' book' : ' books') + ' in progress · ' + fmtAgo(u.lastListenedAt)
+      : 'nothing in progress') + '</span></div>';
+}
+function renderServerListening() {
+  $('slByUserBtn').classList.toggle('active', serverGroup === 'user');
+  $('slByBookBtn').classList.toggle('active', serverGroup === 'book');
+  $('slByUserBtn').setAttribute('aria-pressed', serverGroup === 'user');
+  $('slByBookBtn').setAttribute('aria-pressed', serverGroup === 'book');
+  if (!serverData) { $('serverList').innerHTML = '<p class="muted">Loading…</p>'; return; }
+  const note = $('serverNote');
+  note.textContent = serverData.adminView
+    ? 'Showing everyone on the server — visible because your Audiobookshelf account is an admin.'
+    : (serverData.message || '');
+  note.classList.toggle('hidden', !note.textContent);
+  if (!serverData.users.length) {
+    $('serverList').innerHTML = '<p class="muted">No listening progress found on this server yet.</p>';
+  } else if (serverGroup === 'user') {
+    $('serverList').innerHTML = serverData.users.map(u =>
+      '<div class="sl-user">' + slUserHead(u) +
+      (u.books.length ? u.books.map(b => {
+        const series = seriesLabel(b), meta = slBookMeta(b);
+        return '<div class="sl-book">' + slCoverHtml(b) + '<div class="sl-book-main">' +
+          '<button type="button" class="sl-title sl-titlebtn" data-listen="' + escapeHtml(b.itemId) + '" title="Listen from your saved position">' + escapeHtml(b.title) + '</button>' +
+          (series ? '<div class="sl-series">' + escapeHtml(series) + '</div>' : '') +
+          (meta ? '<div class="sl-meta">' + escapeHtml(meta) + '</div>' : '') +
+          slProgressHtml(b) + slActionsHtml(b, u.username) + '</div></div>';
+      }).join('') : '<p class="muted">No books part-way through.</p>') +
+      (u.truncated ? '<p class="muted">Showing the ' + u.books.length + ' most recently listened of ' + u.totalInProgress + ' in progress.</p>' : '') +
+      '</div>').join('');
+  } else {
+    const byBook = new Map();
+    for (const u of serverData.users) for (const b of u.books) {
+      if (!byBook.has(b.itemId)) byBook.set(b.itemId, { book: b, listeners: [] });
+      byBook.get(b.itemId).listeners.push({ user: u, book: b });
+    }
+    const groups = [...byBook.values()].sort((a, b) =>
+      Math.max(...b.listeners.map(l => l.book.lastUpdate || 0)) -
+      Math.max(...a.listeners.map(l => l.book.lastUpdate || 0)));
+    $('serverList').innerHTML = groups.length ? groups.map(g => {
+      const series = seriesLabel(g.book), meta = slBookMeta(g.book);
+      const listeners = [...g.listeners].sort((a, b) => b.book.percent - a.book.percent);
+      return '<div class="sl-user"><div class="sl-book" style="border-top:0;margin-top:0;padding-top:0">' +
+        slCoverHtml(g.book) + '<div class="sl-book-main">' +
+        '<button type="button" class="sl-title sl-titlebtn" data-listen="' + escapeHtml(g.book.itemId) + '" title="Listen from your saved position">' + escapeHtml(g.book.title) + '</button>' +
+        (series ? '<div class="sl-series">' + escapeHtml(series) + '</div>' : '') +
+        (meta ? '<div class="sl-meta">' + escapeHtml(meta) + '</div>' : '') +
+        '<div class="sl-meta">' + listeners.length + (listeners.length === 1 ? ' listener' : ' listeners') + ' part-way through</div>' +
+        slActionsHtml(g.book, null) +
+        '</div></div>' +
+        listeners.map(l => '<div class="sl-listener"><span class="cu-avatar">' +
+          (AVATARS.includes(l.user.avatar) ? l.user.avatar : escapeHtml(initialOf(l.user.username))) + '</span>' +
+          '<div class="sl-book-main"><span class="sl-username">' + escapeHtml(l.user.username) + '</span>' +
+          (l.user.isYou ? ' <span class="pill">you</span>' : '') +
+          slProgressHtml(l.book) + slActionsHtml(l.book, l.user.username) + '</div></div>').join('') +
+        '</div>';
+    }).join('') : '<p class="muted">No books part-way through on this server yet.</p>';
+  }
+  $('serverUpdated').textContent = serverData.generatedAt
+    ? 'Updated ' + new Date(serverData.generatedAt).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }) + '.'
+    : '';
+  document.querySelectorAll('[data-listen]').forEach(el =>
+    el.onclick = () => openSolo(el.dataset.listen));
+  document.querySelectorAll('[data-party-item]').forEach(el =>
+    el.onclick = () => launchFromServer('live', el.dataset.partyItem, null, null));
+  document.querySelectorAll('[data-catchup-item]').forEach(el =>
+    el.onclick = () => launchFromServer('catchup', el.dataset.catchupItem,
+      el.dataset.catchupName || null,
+      el.dataset.catchupPos != null ? Number(el.dataset.catchupPos) : null));
+}
+async function launchFromServer(mode, itemId, targetName, targetPos) {
+  $('serverErr').textContent = '';
+  if (room) {
+    if (!confirm('You are in book club ' + room.code + ' right now. Step out of it (you stay a member) and start a new ' +
+      (mode === 'catchup' ? 'Catch Up' : 'party') + ' book club with this book?')) return;
+    saveProgress();
+    const oldCode = room.code, oldPid = pid;
+    stopSync();
+    if (shareTimer) { clearInterval(shareTimer); shareTimer = null; }
+    room = null; pid = null; currentTrackIdx = -1; audio.pause(); audio.removeAttribute('src');
+    api('POST', '/api/rooms/' + oldCode + '/away', { pid: oldPid }).catch(()=>{});
+  }
+  try {
+    const data = await api('POST', '/api/rooms', {
+      name: $('displayName').value.trim(), avatar: myAvatar,
+      itemId, mode,
+      checkpoint: targetName ? { targetName, position: targetPos } : null,
+    });
+    gestureReady = true; // the button tap is the gesture; no join overlay needed
+    enterRoom(data);
+    setViewMode(mode === 'catchup' ? 'catchup' : 'live');
+    const note = $('launchNote');
+    note.textContent = data.checkpointNote ||
+      (mode === 'catchup'
+        ? 'Catch Up room created with the book locked in — share the invite so they can join you.'
+        : 'Party room created with the book locked in — share the invite and press play when everyone is in.');
+    note.classList.remove('hidden');
+  } catch (e) { $('serverErr').textContent = e.message; }
+}
+async function loadServerListening() {
+  if (serverLoading) return;
+  serverLoading = true;
+  $('serverErr').textContent = '';
+  if (!serverData) renderServerListening();
+  try {
+    serverData = await api('GET', '/api/server-listening');
+    renderServerListening();
+  } catch (e) {
+    $('serverErr').textContent = e.message;
+    if (!serverData) $('serverList').innerHTML = '';
+  } finally { serverLoading = false; }
+}
+function setServerGroup(group) {
+  serverGroup = group === 'book' ? 'book' : 'user';
+  try { localStorage.setItem('party-server-group', serverGroup); } catch(e) {}
+  renderServerListening();
+}
+$('serverRefreshBtn').onclick = loadServerListening;
+$('slByUserBtn').onclick = () => setServerGroup('user');
+$('slByBookBtn').onclick = () => setServerGroup('book');
+setInterval(() => {
+  if (mainView === 'server' && me && !solo && !document.hidden) loadServerListening();
+}, 60000);
+
+/* ---------- Your book clubs (persistent rooms) ---------- */
+let myRooms = [], myRoomsLoading = false;
+function clubCoverHtml(b) {
+  if (!b) return '<div class="club-cover"><div class="initials">📚</div></div>';
+  return '<div class="club-cover"><div class="initials">' +
+    escapeHtml((b.title||'?').trim().charAt(0).toUpperCase() || '?') + '</div>' +
+    '<img src="/api/items/' + encodeURIComponent(b.itemId) + '/cover?w=300" alt="" loading="lazy" ' +
+    'onerror="if(!this.dataset.r){this.dataset.r=1;setTimeout(()=>{this.src=\'/api/items/' + encodeURIComponent(b.itemId) + '/cover?w=300&r=1\'},800)}else{this.remove()}"></div>';
+}
+function renderMyRooms() {
+  const wrap = $('clubList'); if (!wrap) return;
+  if (!myRooms.length) {
+    wrap.innerHTML = '<p class="muted">No book clubs yet — create one below, or join with an invite code. Clubs you join stay here so you can jump back in.</p>';
+    return;
+  }
+  wrap.innerHTML = myRooms.map(c => {
+    const b = c.book;
+    const members = c.members.map(m =>
+      '<span class="club-member' + (m.online ? '' : ' away') + '" title="' +
+      escapeHtml(m.name + (m.isHost ? ' (host)' : '') + (m.isYou ? ' (you)' : '') + (m.online ? ' — in now' : ' — away')) + '">' +
+      (avatarOf(m) || escapeHtml(initialOf(m.name))) +
+      '<span class="dot' + (m.online ? ' on' : '') + '"></span></span>').join('');
+    const mine = [];
+    if (c.yourCatchUp && c.yourCatchUp.position != null)
+      mine.push('you are at ' + fmt(c.yourCatchUp.position) +
+        (c.yourCatchUp.percent != null ? ' (' + c.yourCatchUp.percent + '%)' : ''));
+    if (c.yourCheckpoint)
+      mine.push('🎯 checkpoint ' + fmt(c.yourCheckpoint.position) +
+        (c.yourCheckpoint.targetName ? ' (locked from ' + escapeHtml(c.yourCheckpoint.targetName) + ')' : ''));
+    return '<div class="club">' + clubCoverHtml(b) + '<div class="club-main">' +
+      '<div class="club-name">' + escapeHtml(c.name || (b ? b.title : 'Book club')) +
+      ' <span class="pill">' + escapeHtml(c.code) + '</span>' +
+      (c.isHost ? ' <span class="pill host">👑 host</span>' : '') +
+      ' <span class="pill">' + (c.mode === 'catchup' ? '📚 Catch Up' : '🎧 Live Party') + '</span></div>' +
+      (b ? '<div class="sl-series">' + escapeHtml(seriesLabel(b)) + '</div>' +
+        '<div class="sl-meta">' + escapeHtml([b.title, b.author].filter(Boolean).join(' · ')) + '</div>'
+        : '<div class="sl-meta">No book picked yet — the host picks one.</div>') +
+      '<div class="club-members">' + members +
+      '<span class="muted">' + c.members.length + ' member' + (c.members.length === 1 ? '' : 's') +
+      (c.onlineCount ? ' · ' + c.onlineCount + ' in now' : ' · nobody in right now') + '</span></div>' +
+      '<div class="sl-meta">Last activity ' + escapeHtml(fmtAgo(c.lastActivity).replace(/^listened /,'').replace('listening just now','just now')) +
+      (mine.length ? ' · ' + mine.join(' · ') : '') + '</div>' +
+      '<div class="club-actions">' +
+      '<button type="button" data-rejoin="' + escapeHtml(c.code) + '">Rejoin</button>' +
+      '<button type="button" class="secondary" data-club-leave="' + escapeHtml(c.code) + '" data-pid="' + escapeHtml(c.yourPid || '') + '">Leave</button>' +
+      (c.isHost ? '<button type="button" class="secondary" data-club-close="' + escapeHtml(c.code) + '" data-pid="' + escapeHtml(c.yourPid || '') + '">Close book club</button>' : '') +
+      '</div></div></div>';
+  }).join('');
+  wrap.querySelectorAll('[data-rejoin]').forEach(btn => btn.onclick = () => rejoinClub(btn.dataset.rejoin));
+  wrap.querySelectorAll('[data-club-leave]').forEach(btn => btn.onclick = () => leaveClubFromList(btn.dataset.clubLeave, btn.dataset.pid));
+  wrap.querySelectorAll('[data-club-close]').forEach(btn => btn.onclick = () => closeClubFromList(btn.dataset.clubClose, btn.dataset.pid));
+}
+async function loadMyRooms() {
+  if (!me || myRoomsLoading) return;
+  myRoomsLoading = true;
+  try {
+    const data = await api('GET', '/api/my-rooms');
+    myRooms = data.rooms || [];
+    renderMyRooms();
+  } catch (e) { /* list is best-effort; start/join still work */ }
+  finally { myRoomsLoading = false; }
+}
+async function rejoinClub(code) {
+  $('roomErr').textContent = '';
+  try {
+    gestureReady = true; // the Rejoin tap is the gesture
+    enterRoom(await api('POST', '/api/rooms/' + encodeURIComponent(code) + '/join',
+      { name: $('displayName').value.trim(), avatar: myAvatar }));
+  } catch (e) { $('roomErr').textContent = e.message; loadMyRooms(); }
+}
+async function leaveClubFromList(code, clubPid) {
+  if (!confirm('Leave book club ' + code + '? You will be removed from the member list and your checkpoint goes with you. The club carries on without you. You would need the invite code to join again.')) return;
+  try { await api('POST', '/api/rooms/' + encodeURIComponent(code) + '/leave', { pid: clubPid }); } catch (e) { $('roomErr').textContent = e.message; }
+  loadMyRooms();
+}
+async function closeClubFromList(code, clubPid) {
+  if (!confirm('Close book club ' + code + ' fully, for everyone? The club, its checkpoints and positions list are deleted and nobody can rejoin. This cannot be undone.')) return;
+  try { await api('POST', '/api/rooms/' + encodeURIComponent(code) + '/control', { pid: clubPid, action:'closeRoom' }); } catch (e) { $('roomErr').textContent = e.message; }
+  loadMyRooms();
+}
+$('clubRefreshBtn').onclick = loadMyRooms;
+setInterval(() => {
+  if (me && mainView === 'party' && !room && !document.hidden) loadMyRooms();
+}, 30000);
 
 let searchTimer = null;
 async function loadLibraries() {
@@ -569,12 +1622,18 @@ async function loadItems() {
   const lib = $('librarySel').value; if (!lib) return;
   const q = encodeURIComponent($('searchBox').value.trim());
   const { items } = await api('GET', '/api/libraries/' + encodeURIComponent(lib) + '/items?limit=50' + (q ? '&search=' + q : ''));
-  $('items').innerHTML = items.map(it =>
-    '<li class="item" data-id="' + it.id + '" title="' + escapeHtml(it.title) + '">' +
+  $('items').innerHTML = sortPickerItems(items).map(it => {
+    const series = seriesLabel(it);
+    const meta = [it.author, it.narrator && ('narrated by ' + it.narrator), it.publishedYear,
+      it.duration ? fmt(it.duration) : ''].filter(Boolean).join(' · ');
+    const tip = [it.title, series, meta].filter(Boolean).join(' — ');
+    return '<li class="item" data-id="' + it.id + '" title="' + escapeHtml(tip) + '">' +
     '<div class="thumb"><div class="initials">' + escapeHtml((it.title||'?').trim().charAt(0).toUpperCase() || '?') + '</div>' +
     '<img src="/api/items/' + encodeURIComponent(it.id) + '/cover?w=300" alt="" loading="lazy" onerror="if(!this.dataset.r){this.dataset.r=1;setTimeout(()=>{this.src=\'/api/items/' + encodeURIComponent(it.id) + '/cover?w=300&r=1\'},800)}else{this.remove()}"></div>' +
-    '<div class="ititle">' + escapeHtml(it.title) + '</div><div class="iauthor">' + escapeHtml(it.author) +
-    (it.duration ? ' · ' + fmt(it.duration) : '') + '</div></li>').join('') || '<li class="empty">No books found</li>';
+    '<div class="ititle">' + escapeHtml(it.title) + '</div>' +
+    (series ? '<div class="iseries">' + escapeHtml(series) + '</div>' : '') +
+    (meta ? '<div class="iauthor">' + escapeHtml(meta) + '</div>' : '') + '</li>';
+  }).join('') || '<li class="empty">No books found</li>';
   document.querySelectorAll('.item').forEach(el => el.onclick = () => control({ action:'setBook', itemId: el.dataset.id }));
 }
 $('librarySel').onchange = loadItems;
@@ -605,7 +1664,10 @@ function startPolling(code, myPid) {
     try {
       const snapshot = await api('GET', '/api/rooms/' + encodeURIComponent(code) + '/state?pid=' + encodeURIComponent(myPid));
       if (room && room.code === code && pid === myPid) handleSnapshot(snapshot);
-    } catch (e) { /* transient; next poll retries */ }
+    } catch (e) {
+      if (/room not found/i.test(e.message) && room && room.code === code && pid === myPid) handleRoomClosed(null);
+      /* otherwise transient; next poll retries */
+    }
   };
   poll();
   pollTimer = setInterval(poll, 1000);
@@ -624,27 +1686,37 @@ function connectSync(code, myPid) {
     setConnNote('live');
     handleSnapshot(JSON.parse(e.data));
   });
+  es.addEventListener('closed', e => {
+    let by = null; try { by = JSON.parse(e.data).by; } catch(err) {}
+    if (room && room.code === code && pid === myPid) handleRoomClosed(by);
+  });
   es.addEventListener('error', () => {
     if (!sseAlive && room && room.code === code && pid === myPid) startPolling(code, myPid);
   });
 }
 function enterRoom(data) {
   room = data.room; pid = data.pid;
+  if (room.mode && room.mode !== viewMode) {
+    applyingRoomMode = true;
+    try { setViewMode(room.mode); } finally { applyingRoomMode = false; }
+  }
+  const mine = myParticipant();
+  if (mine && avatarOf(mine) !== myAvatar) { myAvatar = avatarOf(mine); renderAvatarPickers(); }
   serverClockOffset = room.state.serverTime - Date.now();
-  $('roomCard').classList.add('hidden');
-  $('partyCard').classList.remove('hidden');
-  history.replaceState(null, '', '?room=' + room.code);
+  $('launchNote').classList.add('hidden');
+  showMainView('party');
   connectSync(room.code, pid);
   loadShareUrl();
   if (shareTimer) clearInterval(shareTimer);
   shareTimer = setInterval(loadShareUrl, 30000);
   applyState();
-  if (isHost()) loadLibraries().catch(()=>{});
+  librariesRequested = false;
+  if (isHost()) { librariesRequested = true; loadLibraries().catch(() => { librariesRequested = false; }); }
 }
 $('createBtn').onclick = async () => {
   $('roomErr').textContent = '';
   try {
-    enterRoom(await api('POST', '/api/rooms', { name: $('displayName').value.trim() }));
+    enterRoom(await api('POST', '/api/rooms', { name: $('displayName').value.trim(), avatar: myAvatar, roomName: $('roomName').value.trim() }));
     try {
       const last = JSON.parse(localStorage.getItem('party-last-book') || 'null');
       if (last && last.itemId && !room.state.book) control({ action:'setBook', itemId: last.itemId });
@@ -656,13 +1728,13 @@ $('joinBtn').onclick = async () => {
   $('roomErr').textContent = '';
   const code = $('joinCode').value.trim().toUpperCase();
   if (!code) return;
-  try { enterRoom(await api('POST', '/api/rooms/' + encodeURIComponent(code) + '/join', { name: $('displayName').value.trim() })); }
+  try { enterRoom(await api('POST', '/api/rooms/' + encodeURIComponent(code) + '/join', { name: $('displayName').value.trim(), avatar: myAvatar })); }
   catch (e) { $('roomErr').textContent = e.message; }
 };
 $('loginBtn').onclick = async () => {
   $('loginErr').textContent = '';
   try {
-    me = await api('POST', '/api/login', { absUrl: $('absUrl').value.trim(), username: $('username').value.trim(), password: $('password').value });
+    me = await api('POST', '/api/login', { absUrl: $('absUrl').value.trim(), username: $('username').value.trim(), password: $('password').value, avatar: myAvatar });
     $('password').value = '';
     showRoomCard();
   } catch (e) { $('loginErr').textContent = e.message; }
@@ -671,16 +1743,47 @@ $('loginBtn').onclick = async () => {
 $('logoutBtn').onclick = async () => { await api('POST', '/api/logout').catch(()=>{}); location.reload(); };
 function showRoomCard() {
   $('loginCard').classList.add('hidden');
-  $('roomCard').classList.remove('hidden');
+  $('mainNav').classList.remove('hidden');
   $('whoami').textContent = 'Signed in as ' + me.username + (me.absUrl ? ' · ' + me.absUrl : '');
   if (!$('displayName').value) $('displayName').value = me.username;
+  if (!myAvatar && AVATARS.includes(me.avatar)) { myAvatar = me.avatar; renderAvatarPickers(); }
+  showMainView(location.pathname === '/server' ? 'server' : 'party');
 }
+// Party and Server listening are separate screens. The party screen is
+// just the party (start/join, or your room); the listening list lives
+// on its own screen at /server. Switching screens never leaves a room
+// — it stays joined in the background — and the solo player opens
+// from the listening list and returns there.
+function showMainView(view) {
+  mainView = view === 'server' ? 'server' : 'party';
+  $('navPartyBtn').classList.toggle('active', mainView === 'party');
+  $('navServerBtn').classList.toggle('active', mainView === 'server');
+  $('navPartyBtn').setAttribute('aria-pressed', mainView === 'party');
+  $('navServerBtn').setAttribute('aria-pressed', mainView === 'server');
+  if (me) $('mainNav').classList.remove('hidden');
+  $('serverCard').classList.toggle('hidden', mainView !== 'server');
+  if (mainView === 'server') $('joinOverlay').classList.add('hidden');
+  $('partyCard').classList.toggle('hidden', !(mainView === 'party' && room));
+  $('roomCard').classList.toggle('hidden', !(mainView === 'party' && !room));
+  try {
+    history.replaceState(null, '', mainView === 'server' ? '/server'
+      : (room ? '/?room=' + room.code
+        : ($('joinCode').value.trim() ? '/?room=' + encodeURIComponent($('joinCode').value.trim().toUpperCase()) : '/')));
+  } catch(e) {}
+  if (mainView === 'server' && me) loadServerListening();
+  if (mainView === 'party' && me && !room) loadMyRooms();
+  window.scrollTo({ top: 0 });
+}
+$('navPartyBtn').onclick = () => showMainView('party');
+$('navServerBtn').onclick = () => showMainView('server');
 
-// Skin switcher: cosy / sleek (dark) / minimal. A manual pick is saved and
-// wins; until then the skin follows the browser/OS colour scheme
-// (dark -> sleek, light -> cosy) and updates live if that changes.
+// Skin switcher: cosy / sleek (dark) / minimal / dungeon. A manual pick
+// is saved and wins; until then the skin follows the browser/OS colour
+// scheme (dark -> sleek, light -> cosy) and updates live if that changes.
+// Dungeon is manual-only, never auto-picked.
 (function initSkin() {
-  const skins = ['cosy','sleek','minimal'];
+  const skins = ['cosy','sleek','minimal','dungeon'];
+  const themeColors = {cosy:'#3b2a1c', sleek:'#0c0c0e', minimal:'#fbfbf9', dungeon:'#12081f'};
   const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
   let saved = null;
   try { saved = localStorage.getItem('party-skin'); } catch(e) {}
@@ -688,6 +1791,8 @@ function showRoomCard() {
   const apply = (name, isManual) => {
     if (!skins.includes(name)) name = 'cosy';
     document.documentElement.dataset.skin = name;
+    const tc = document.querySelector('meta[name="theme-color"]');
+    if (tc && themeColors[name]) tc.setAttribute('content', themeColors[name]);
     document.querySelectorAll('[data-set-skin]').forEach(b =>
       b.classList.toggle('active', b.dataset.setSkin === name));
     if (isManual) {
@@ -701,6 +1806,8 @@ function showRoomCard() {
   if (mq && mq.addEventListener) mq.addEventListener('change', () => { if (!manual) apply(fromBrowser()); });
   apply(manual ? saved : fromBrowser());
 })();
+renderAvatarPickers();
+setViewMode(viewMode);
 (async () => {
   const cfg = await api('GET', '/api/config').catch(() => ({}));
   if (cfg.locked) $('absUrlWrap').classList.add('hidden');
@@ -708,6 +1815,13 @@ function showRoomCard() {
   const params = new URLSearchParams(location.search);
   if (params.get('room')) $('joinCode').value = params.get('room').toUpperCase();
   try { me = await api('GET', '/api/me'); showRoomCard(); } catch(e) {}
+  // /listen?book=<itemId> opens the personal player directly (paused
+  // until you press play — no tap gesture on a fresh page load).
+  if (me && params.get('book')) {
+    mainView = 'server'; // solo Back returns to the listening list
+    await openSolo(params.get('book'));
+    soloAudio.pause();
+  }
 })();
 </script>
 </body>

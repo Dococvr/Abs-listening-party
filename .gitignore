@@ -1,0 +1,5 @@
+# Persistent book-club data (member names, checkpoints) — local only
+rooms.json
+rooms.json.tmp
+rooms.json.corrupt-*
+.env

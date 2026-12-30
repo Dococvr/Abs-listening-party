@@ -11,3 +11,8 @@ services:
       # ABS_URL: "https://audiobooks.example.com"
       ABS_URL: ""
       PORT: "8080"
+    volumes:
+      # Persistent book clubs (rooms.json) survive container rebuilds.
+      - party-data:/app/data
+volumes:
+  party-data:

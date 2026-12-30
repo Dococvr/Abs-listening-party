@@ -218,8 +218,10 @@ e.g. `party.example.com`. Always set `ABS_URL` on a public server so
 visitors can't point the party at a different address, and note the
 built-in sign-in rate limit (10 failed attempts → 15-minute block per IP).
 
-Rooms and sessions live in memory, so restarting the container ends any
-party in progress — fine for planned sessions.
+Book clubs persist in `rooms.json` beside `server.js`, so restarting
+the container keeps them (playback restores paused; everyone signs in
+again). In Docker, mount a volume over that file/folder or the clubs
+go with the container.
 
 ## Hosting for friends outside your network
 
@@ -318,7 +320,14 @@ https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/
 2. Host shares the invite link (or the 6-character room code).
 3. Listeners open the link, sign in with **their own** Audiobookshelf
    account, and join.
-4. Host searches the library and picks a book. Everyone taps
+4. Host searches the library and picks a book. Picker cards show the
+   series and number prominently under the title (e.g. **Expeditionary
+   Force #3**), plus author, narrator, year and duration when
+   Audiobookshelf has them, and results are sorted by series then
+   sequence so a series appears in order; standalones follow by title.
+   The room header and Catch Up book line show the series number too.
+   (If a book shows no series, its Audiobookshelf metadata has none —
+   fix it there with Match/Edit and it will appear here.) Everyone taps
    **Join & listen** (browsers require a tap before audio can play), then
    anyone can press play/pause and everyone stays in sync.
 5. Host can seek (bar, ±30s, chapter list) and change speed for everyone.
@@ -327,6 +336,125 @@ https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/
    If the host leaves, the next listener becomes host.
 6. Each listener's Audiobookshelf progress is saved to their own account
    every 30 seconds and on pause.
+
+## Catch Up mode (async book club)
+
+Inside a room, the **Live Party / Catch Up** toggle switches your view.
+The book is locked to the room in both modes: only the host sees the book
+picker and can change the book (the server rejects book changes from
+anyone else).
+
+Catch Up is for listening in your own time. It lists every member's saved
+Audiobookshelf position for the room's book (time, %, and a progress bar,
+furthest first), read server-side from each member's own account — only
+the position is shared with the room, never credentials, and passwords
+are not stored. Each bar shows how far that listener has got in the main
+colour, plus a striped segment in a different colour running from their
+position up to the furthest listener's — so whoever is at the back can
+see the gap at a glance (the leader's bar is plain, and a legend names
+who is furthest). Other listeners also appear as labelled markers above
+the player seek bar.
+
+At login everyone can pick an audiobook-themed avatar (🎧 📚 🦉 🐉 …)
+from a fixed list; it is shown beside their name in the listeners list,
+on the Catch Up bars, and on the timeline markers, and can be changed
+in the room at any time. Picking the letter option (or nothing) just
+uses their initial. The choice is remembered on their device.
+
+Checkpoints are **personal**: tap **Catch up** beside a listener ahead of
+you to lock their current saved position as your own checkpoint. It stays
+fixed — it does not drift as they keep listening — until you clear it or
+lock a different point, and you can see how far you have to go to reach
+it. Treat your checkpoint as your spoiler boundary. Changing the book
+clears everyone's checkpoints.
+
+Catch Up has **Player** and **Progress only** views. Player lets you
+listen on your own, resuming from your own saved position (seek, speed
+and chapters are personal and do not affect the live party); Progress
+only hides the player and shows just the positions. Switching to Catch
+Up pauses only your own audio; live playback for everyone else is
+unaffected, and positions refresh on opening the view, every minute
+while it is open, and with the Refresh button.
+
+## Persistent book clubs
+
+Rooms are book clubs, like a group chat: they stay open until the host
+closes them fully or the last member leaves. The party screen lists
+**Your book clubs** — cover, book and series, member avatars (green dot
+= in now, faded = away but still a member), last activity, your
+progress and checkpoint — with **Rejoin** to jump straight back in.
+Stepping out (**← Book clubs**, closing the tab, switching screens)
+keeps your membership, checkpoint and host role; positions refresh from
+Audiobookshelf when you return, and playback restores paused.
+
+**Leave book club** removes just you (your checkpoint goes with you;
+if the host leaves, the longest-standing remaining member becomes
+host). **Close book club** is host-only and deletes the club for
+everyone, with a confirmation first. Clubs are saved to `rooms.json`
+beside `server.js` (override the path with the `ROOMS_FILE`
+environment variable), written atomically, and restored on restart.
+The file holds room, book, member and checkpoint data only — never
+passwords or Audiobookshelf tokens — and it is gitignored and left out
+of release zips, so keep your own copy with your deployment. Deleting
+`rooms.json` while the server is stopped deletes all book clubs.
+
+## Server listening dashboard
+
+The app has two screens, switched with the **🎧 Party / 👥 Server
+listening** tabs at the top: the party screen is just the party
+(start/join, or your room), and the listening list has its own screen
+(also at `/server`). Switching screens never leaves a room — it stays
+joined in the background.
+
+**👥 Server listening** shows what people on the Audiobookshelf server
+are part-way through: each person's books in progress with cover,
+series number, progress bar, % and time left, most recently listened
+first. Finished books are not shown. The **By person / By book** toggle
+regroups the same data — by book, each title lists its listeners
+furthest-first. It loads when the screen is shown, refreshes every
+minute while shown, and has a Refresh button.
+
+Every book on the list has three ways in:
+
+- **▶ Listen** — your personal player (below), from your saved position.
+- **🎧 Listen as Party** — creates a party room with that book already
+  locked in and you as host, ready to share the invite.
+- **📚 Catch Up to \<person\>** — creates a Catch Up room with that book
+  locked in and that person's saved position locked as your personal
+  checkpoint (they don't need to be in the room), so you can catch up
+  to them. If they aren't ahead of you, the room is still created and
+  the app tells you no checkpoint was needed.
+
+Seeing *everyone* needs an **admin** Audiobookshelf account (the app
+reads the user list and their saved progress from Audiobookshelf with
+your sign-in; only usernames and progress are shown, never passwords or
+tokens). With a normal account the dashboard says so and shows just your
+own books in progress. People currently signed in to the party show the
+avatar they picked; everyone else shows their initial.
+
+### Personal player (separate from party rooms)
+
+Tap a book's **cover**, its title, or **▶ Listen** in the dashboard to
+open your own personal player. It is completely separate from Listening
+Party rooms: no room is created or joined, nobody is synced or moved,
+and any party you are in carries on untouched in the background. The
+book starts from **your own** saved Audiobookshelf position — even if
+you tapped a book someone else is listening to — with large cover art,
+series number, seek bar, play/pause, ±30s, speed, volume and chapters.
+Progress saves back to your Audiobookshelf account as you listen (every
+15 seconds, on pause/seek, and when you go back). **← Back** returns to
+the dashboard. You can also open it directly at
+`/listen?book=<itemId>` once signed in.
+
+## Skins
+
+The **Skin** swatches (top right) switch the look: Cosy book-club, Sleek
+dark player, Clean minimal, and Dungeon Crawler (gritty dark dungeon with
+neon green/purple/orange loot glow and distressed chunky display headings;
+uses Kabel if installed on your device, otherwise a heavy condensed system
+font — no font files are bundled). A manual pick is remembered on your
+device; until you pick one, the skin follows your browser/OS light or dark
+setting (Dungeon is manual-only).
 
 ## Limitations
 
@@ -337,4 +465,5 @@ https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/
   speaker for that).
 - If someone's connection buffers, they may briefly fall behind; the player
   catches up automatically, and their status shows as "buffering".
-- Rooms/sessions live in memory: restarting the server ends all parties.
+- Sessions live in memory: restarting the server signs everyone out,
+  but book clubs (membership, book, checkpoints) persist in `rooms.json`.
