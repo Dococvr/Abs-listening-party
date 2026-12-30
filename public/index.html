@@ -30,6 +30,15 @@
     --font-body:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
     --btn-radius:999px; --cover-radius:8px; --texture:radial-gradient(ellipse at 50% -10%,rgba(30,215,96,.14),transparent 55%);
   }
+  :root[data-skin="mint"]{
+    --bg:#0c0c0e; --bg2:#121216; --card:#18181d; --card2:#212129; --inset:#26262f;
+    --text:#f4f4f6; --muted:#a7a7b3; --accent:#9eead2; --accent2:#72d6bd; --on-accent:#06130a;
+    --sage:#1ed760; --ok:#1ed760; --bad:#f15e6c; --border:#2c2c35;
+    --radius:16px; --radius-sm:10px; --shadow:0 12px 34px rgba(0,0,0,.55);
+    --font:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --font-body:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --btn-radius:999px; --cover-radius:8px; --texture:radial-gradient(ellipse at 42% -20%,#28453e 0%,transparent 60%);
+  }
   :root[data-skin="minimal"]{
     --bg:#fbfbf9; --bg2:#f4f4f1; --card:#ffffff; --card2:#f6f6f3; --inset:#efefeb;
     --text:#1d1d1b; --muted:#6d6d68; --accent:#1d1d1b; --accent2:#44443f; --on-accent:#ffffff;
@@ -65,6 +74,7 @@
   .swatch[data-set-skin="cosy"]{background:linear-gradient(135deg,#f3e9d7 50%,#b45f2d 50%)}
   .swatch[data-set-skin="sleek"]{background:linear-gradient(135deg,#121216 50%,#1ed760 50%)}
   .swatch[data-set-skin="minimal"]{background:linear-gradient(135deg,#ffffff 50%,#1d1d1b 50%)}
+  .swatch[data-set-skin="mint"]{background:linear-gradient(135deg,#121216 50%,#9eead2 50%)}
   .swatch.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--accent)}
   /* room header */
   .roomhead{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
@@ -160,6 +170,7 @@
       <button type="button" class="swatch" data-set-skin="cosy" title="Cosy book-club" aria-label="Cosy book-club skin"></button>
       <button type="button" class="swatch" data-set-skin="sleek" title="Sleek dark player" aria-label="Sleek dark player skin"></button>
       <button type="button" class="swatch" data-set-skin="minimal" title="Clean minimal" aria-label="Clean minimal skin"></button>
+      <button type="button" class="swatch" data-set-skin="mint" title="Mint dark player" aria-label="Mint dark player skin"></button>
     </div>
   </header>
 
@@ -676,11 +687,11 @@ function showRoomCard() {
   if (!$('displayName').value) $('displayName').value = me.username;
 }
 
-// Skin switcher: cosy / sleek (dark) / minimal. A manual pick is saved and
+// Skin switcher: cosy / sleek (dark) / minimal / mint. A manual pick is saved and
 // wins; until then the skin follows the browser/OS colour scheme
 // (dark -> sleek, light -> cosy) and updates live if that changes.
 (function initSkin() {
-  const skins = ['cosy','sleek','minimal'];
+  const skins = ['cosy','sleek','minimal','mint'];
   const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
   let saved = null;
   try { saved = localStorage.getItem('party-skin'); } catch(e) {}
@@ -689,7 +700,7 @@ function showRoomCard() {
     if (!skins.includes(name)) name = 'cosy';
     document.documentElement.dataset.skin = name;
     document.querySelectorAll('[data-set-skin]').forEach(b =>
-      b.classList.toggle('active', b.dataset.setSkin === name));
+      { const active = b.dataset.setSkin === name; b.classList.toggle('active', active); b.setAttribute('aria-pressed', String(active)); });
     if (isManual) {
       manual = true;
       try { localStorage.setItem('party-skin', name); } catch(e) {}
